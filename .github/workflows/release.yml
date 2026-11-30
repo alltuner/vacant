@@ -146,6 +146,25 @@ jobs:
           tag_name: ${{ needs.resolve-tags.outputs.engine_tag }}
           files: vacant-${{ matrix.target }}.tar.gz
 
+  # Installers such as mise's github: backend verify the tarballs against a
+  # checksum list on the release, and refuse the install when none names them.
+  checksums:
+    needs: [resolve-tags, build-binaries]
+    if: needs.resolve-tags.outputs.engine_tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Write and upload checksums.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.resolve-tags.outputs.engine_tag }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "vacant-*.tar.gz"
+          sha256sum vacant-*.tar.gz > checksums.txt
+          cat checksums.txt
+          gh release upload "$TAG" checksums.txt --repo "$GITHUB_REPOSITORY" --clobber
+
   brew-formula:
     needs: [resolve-tags, build-binaries]
     if: needs.resolve-tags.outputs.engine_tag != ''
