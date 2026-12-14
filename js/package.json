@@ -4,7 +4,7 @@
   "description": "Fast domain availability checker — asks authoritative TLD nameservers directly instead of WHOIS.",
   "license": "MIT",
   "author": "David Poblador i Garcia <hello@alltuner.com>",
-  "homepage": "https://github.com/alltuner/vacant",
+  "homepage": "https://vacant-cli.alltuner.com/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/alltuner/vacant.git"

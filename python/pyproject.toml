@@ -22,7 +22,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/alltuner/vacant"
+Homepage = "https://vacant-cli.alltuner.com/"
+Documentation = "https://vacant-cli.alltuner.com/docs/"
+Changelog = "https://vacant-cli.alltuner.com/docs/changelog/"
 Repository = "https://github.com/alltuner/vacant"
 "Hosted web UI" = "https://vacant.alltuner.com"
 

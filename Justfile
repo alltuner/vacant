@@ -1,7 +1,19 @@
 # vacant — common dev tasks. `just <target>` or `just` for the menu.
 
+kit := "https://brand.alltuner.com/docs-kit/alltuner-docs-0.5.2.tgz"
+
 default:
     @just --list
+
+# Build the documentation site into site/ with the All Tuner docs kit.
+# The kit reads each page's last commit date from git, which needs the full history.
+site:
+    if [ "$(git rev-parse --is-shallow-repository)" = true ]; then git fetch --unshallow; fi
+    bunx --package {{kit}} alltuner-docs build docs
+
+# Serve the documentation site with live reload.
+serve:
+    bunx --package {{kit}} alltuner-docs dev docs
 
 # Build the release binary.
 build:
