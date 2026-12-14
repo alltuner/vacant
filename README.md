@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://brand.alltuner.com/logos/vacant/carved/horizontal-on-dark.svg">
-    <img src="https://brand.alltuner.com/logos/vacant/carved/horizontal.svg" alt="vacant">
+    <source media="(prefers-color-scheme: dark)" srcset="https://brand.alltuner.com/logos/vacant-cli/carved/horizontal-on-dark.svg">
+    <img src="https://brand.alltuner.com/logos/vacant-cli/carved/horizontal.svg" alt="vacant-cli">
   </picture>
 </p>
 
