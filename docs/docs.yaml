@@ -1,0 +1,6 @@
+# ABOUTME: The vacant-cli site's only config for the All Tuner docs kit (see CONVENTIONS.md, section 2).
+# ABOUTME: Name and description come from the registry by slug, so they are not repeated here.
+slug: vacant-cli
+repo: alltuner/vacant
+changelog: ../crates/vacant/CHANGELOG.md
+umami: 11ac485f-8837-5410-983f-d599fdb62e98

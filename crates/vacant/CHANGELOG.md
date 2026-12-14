@@ -1,5 +1,7 @@
 # Changelog
 
+This is the changelog of the command and the Rust crate. The packages release together with it: see the [Python package changelog](https://github.com/alltuner/vacant/blob/main/python/CHANGELOG.md) and the [npm package changelog](https://github.com/alltuner/vacant/blob/main/js/CHANGELOG.md).
+
 ## [0.4.20](https://github.com/alltuner/vacant/compare/vacant-v0.4.19...vacant-v0.4.20) (2026-12-14)
 
 

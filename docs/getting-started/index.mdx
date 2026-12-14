@@ -1,0 +1,80 @@
+---
+title: Getting started
+description: Install vacant and check your first domain names.
+sidebar:
+  order: 1
+---
+
+## Install
+
+<Install installers={[
+  { label: "Homebrew", command: "brew install alltuner/tap/vacant" },
+  { label: "Cargo", command: "cargo install vacant" },
+  { label: "uv", command: "uv tool install vacant" },
+  { label: "npm", command: "npm install --global @alltuner/vacant" },
+]} />
+
+The Homebrew and Cargo installs give you the native Rust command. It starts fastest and has every option. The uv and npm installs give you a `vacant` command with fewer options: see [CLI reference](/docs/reference/cli/#the-python-and-npm-commands).
+
+To run vacant once without installing it:
+
+```sh
+uvx vacant example.com
+npx -y @alltuner/vacant example.com
+```
+
+vacant runs on macOS and Linux. The npm package ships binaries for macOS and Linux on arm64 and x86_64. It needs Node 18 or newer. The Python package needs Python 3.11 or newer.
+
+To use vacant from code, see [Python API](/docs/reference/python-api/) and [JavaScript API](/docs/reference/js-api/). To give an agent a tool, see [Use vacant with coding agents](/docs/guides/mcp-server/).
+
+## Check a domain
+
+```sh
+vacant anthropic.com
+```
+
+```text
+{"domain":"anthropic.com","status":"registered"}
+```
+
+Each name gets one line of JSON, in the order you gave them. The `status` field has one of six values. [Statuses](/docs/reference/statuses/) explains each one.
+
+## Confirm that a name is free
+
+A free name and a name that is on hold look the same to DNS, so vacant reports a name with no delegation as `unconfirmed`:
+
+```sh
+vacant zzqx-vacant-docs-test-91827.com
+```
+
+```text
+{"domain":"zzqx-vacant-docs-test-91827.com","status":"unconfirmed"}
+```
+
+Add `--verify` to ask the registry's RDAP endpoint. A 404 answer makes the name `available`:
+
+```sh
+vacant --verify zzqx-vacant-docs-test-91827.com
+```
+
+```text
+{"domain":"zzqx-vacant-docs-test-91827.com","status":"available"}
+```
+
+:::caution[Available is not a guarantee]
+A few registries keep reservation and premium lists that DNS, WHOIS and RDAP do not show. A name can read `available` and still be refused at checkout, as with `radio.barcelona`.
+:::
+
+## Check many names
+
+Pass several names, or pipe a list into vacant. A line that is empty or starts with `#` is skipped.
+
+```sh
+vacant --verify --available < candidates.txt
+```
+
+[Check many domains](/docs/guides/checking-many-domains/) covers filters, output formats and the cache.
+
+## Prefer a browser?
+
+[Vacant](https://vacant.alltuner.com) is a hosted web app, built on these packages, for checking one name or many.

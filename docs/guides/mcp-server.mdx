@@ -1,0 +1,85 @@
+---
+title: Use vacant with coding agents
+description: Give an AI agent a check_domains tool through the MCP server, or let it run the command.
+sidebar:
+  order: 2
+---
+
+An agent can check domain names in two ways. It can run `vacant` in a shell, or it can call the `check_domains` tool of the vacant MCP server. Every vacant package ships the server.
+
+## Run the MCP server
+
+`vacant mcp` runs a [Model Context Protocol](https://modelcontextprotocol.io) server over stdio. Run it from the package you installed:
+
+<Tabs syncKey="package">
+<TabItem label="Native">
+
+```sh
+vacant mcp
+```
+
+This is the command from Homebrew or Cargo.
+
+</TabItem>
+<TabItem label="npm">
+
+```sh
+npx -y @alltuner/vacant mcp
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```sh
+uvx --from 'vacant[mcp]' vacant mcp
+```
+
+The Python server needs the `mcp` extra. Without it, `vacant mcp` prints an install hint and exits.
+
+</TabItem>
+</Tabs>
+
+## Add it to your agent
+
+<Tabs syncKey="agent">
+<TabItem label="Claude Code">
+
+```sh
+claude mcp add vacant -- vacant mcp
+```
+
+</TabItem>
+<TabItem label="JSON config">
+
+Most other agents read a JSON file with an `mcpServers` object.
+
+```json
+{
+  "mcpServers": {
+    "vacant": { "command": "vacant", "args": ["mcp"] }
+  }
+}
+```
+
+To use another package, change `command` and `args` to the command in the previous section, for example `npx` with `["-y", "@alltuner/vacant", "mcp"]`.
+
+</TabItem>
+</Tabs>
+
+## The check_domains tool
+
+The server registers one read-only tool. [MCP tool](/docs/reference/mcp-tool/) lists its arguments and its output. In short, the agent passes `domains` and an optional `verify` flag, and it gets one `{domain, status}` object per name.
+
+Tell the agent when to use `verify`. A name with no delegation is `unconfirmed` without it, and only `verify` can make it `available`. The tool description already says so: set `verify` when the user asks about one specific name, and leave it off to screen a long list.
+
+## Let the agent run the command
+
+An agent with a shell does not need the server. Add a rule to its instructions:
+
+```text
+When I ask whether a domain is free, run `vacant --verify <name>`.
+Treat only the status `available` as free. A status of `unconfirmed`
+or `unknown` means that you could not confirm it.
+```
+
+There is also an agent skill in [alltuner/skills](https://github.com/alltuner/skills), which wraps the command with usage hints. Install it with `npx skills add alltuner/skills --skill vacant`.

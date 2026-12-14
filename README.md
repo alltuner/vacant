@@ -5,116 +5,33 @@
   </picture>
 </p>
 
-<p align="center">
-  <strong>Fast domain availability checker.</strong><br>
-  Asks authoritative TLD nameservers directly instead of WHOIS.
-</p>
+vacant checks whether a domain name is free. It asks the authoritative nameservers of the TLD directly, so it does not use WHOIS and has no rate limit of its own. A rules engine answers the cases that no registry would tell you about: malformed names, unknown TLDs and zone limits such as the 3-character minimum of `.eu`. It is for developers, scripts and agents that need to screen one name or thousands. It ships as a Rust command, a Python package, an npm package and an MCP server, all on the same engine.
 
-<p align="center">
-  <a href="https://alltuner.com/sponsor/">Sponsor</a>
-</p>
+## Install
 
-<p align="center">
-  <img src="https://img.shields.io/crates/v/vacant?color=5B2333" alt="crates.io">
-  <img src="https://img.shields.io/pypi/v/vacant?color=5B2333" alt="PyPI">
-  <img src="https://img.shields.io/npm/v/@alltuner/vacant?color=5B2333" alt="npm">
-  <img src="https://img.shields.io/github/license/alltuner/vacant?color=5B2333" alt="License">
-  <img src="https://img.shields.io/github/stars/alltuner/vacant?color=5B2333" alt="Stars">
-</p>
-
-<p align="center">
-  <img src="https://vacant.alltuner.com/static/demo.gif" alt="vacant checking domain availability" width="800">
-</p>
-
----
-
-## Get Started
-
-```bash
-# Rust / CLI
+```sh
 brew install alltuner/tap/vacant
-cargo install vacant
-
-# Python
-uv add vacant
-
-# JavaScript / TypeScript
-npm install @alltuner/vacant
 ```
 
-## Try it without installing
+Or use `cargo install vacant`, `uv tool install vacant` or `npm install --global @alltuner/vacant`. To run it once without installing, use `uvx vacant example.com` or `npx -y @alltuner/vacant example.com`.
 
-The CLI also runs straight from any package runner — no install, no global state:
+## Example
 
-```bash
-uvx vacant example.com                    # PyPI wheel via uv
-pipx run vacant example.com               # PyPI wheel via pipx
-npx -y @alltuner/vacant example.com       # npm package via npx
-bunx @alltuner/vacant example.com         # npm package via bun
-pnpm dlx @alltuner/vacant example.com     # npm package via pnpm
+```sh
+vacant --verify example.com ab.eu
 ```
 
-All variants share the same Rust engine, so results and flags are identical. The native binary (`brew` / `cargo`) is fastest to start; the runner variants are perfect for one-shots and CI.
+## Learn more
 
-Prefer a browser? [**vacant.alltuner.com**](https://vacant.alltuner.com) is a hosted web UI built on these packages — a separate app for checking one name or hundreds at once, no install. (The packages here are the engine, CLI, and libraries; that site is just one example of something built with them.)
+- [vacant-cli.alltuner.com](https://vacant-cli.alltuner.com/): the project site.
+- [Getting started](https://vacant-cli.alltuner.com/docs/getting-started/): install it and check your first names.
+- [Check many domains](https://vacant-cli.alltuner.com/docs/guides/checking-many-domains/): lists, filters, output formats and the cache.
+- [Use vacant with coding agents](https://vacant-cli.alltuner.com/docs/guides/mcp-server/): the MCP server.
+- [CLI reference](https://vacant-cli.alltuner.com/docs/reference/cli/): every option and exit code.
+- [Python API](https://vacant-cli.alltuner.com/docs/reference/python-api/) and [JavaScript API](https://vacant-cli.alltuner.com/docs/reference/js-api/).
+- [Changelog](https://vacant-cli.alltuner.com/docs/changelog/)
+- [Contributing](CONTRIBUTING.md)
+- [License](LICENSE): MIT.
+- [Sponsor the project](https://alltuner.com/sponsor/)
 
-## For agents
-
-There's a ready-made agent skill at [`alltuner/skills`](https://github.com/alltuner/skills) so coding agents (Claude Code, etc.) can use `vacant` directly when checking domain availability:
-
-```bash
-npx skills add alltuner/skills --skill vacant
-```
-
-The skill wraps the CLI with usage hints, common patterns, exit-code semantics, and registry gotchas — see [`skills/vacant/SKILL.md`](https://github.com/alltuner/skills/blob/main/skills/vacant/SKILL.md).
-
-Every package also ships a `vacant mcp` subcommand — a Model Context Protocol server over stdio exposing one read-only tool, `check_domains(domains, verify=false)`. Run it from whichever channel you've installed:
-
-```bash
-vacant mcp                                 # native binary (brew / cargo)
-npx -y @alltuner/vacant mcp                # npm package
-uvx --from 'vacant[mcp]' vacant mcp        # PyPI wheel (needs the mcp extra)
-```
-
-## Packages
-
-This repo is a monorepo. The same engine ships in three forms:
-
-| Package | Path | Registry |
-|---|---|---|
-| `vacant` (Rust library + CLI) | [`crates/vacant`](crates/vacant) | [crates.io](https://crates.io/crates/vacant) |
-| `vacant` (Python wheel) | [`python`](python) | [PyPI](https://pypi.org/project/vacant/) |
-| `@alltuner/vacant` (npm package) | [`js`](js) | [npm](https://www.npmjs.com/package/@alltuner/vacant) |
-
-See each package's README for usage. The Python wheel embeds the Rust engine via [PyO3](https://pyo3.rs), the npm package embeds it via [napi-rs](https://napi.rs), and all three share the on-disk SQLite cache with the CLI.
-
-The [PSL](https://publicsuffix.org/) + RDAP-derived rules every package consumes live at [`rules/rules.toml`](rules/) — see the [`rules/` README](rules/README.md) for the source-of-truth and mirror policy.
-
-## Development
-
-```bash
-just                 # menu of all dev tasks
-just build           # build the rust binary
-just test            # run rust workspace tests
-just py-develop      # build the python extension into a local venv
-just py-check        # ruff + pytest
-just js-develop      # build the napi-rs binding into js/
-just js-check        # tsc + node:test smoke
-```
-
-## License
-
-[MIT](LICENSE)
-
-## Support the project
-
-vacant is an open source project built by [David Poblador i Garcia](https://davidpoblador.com/) through [All Tuner Labs](https://www.alltuner.com/).
-
-If this project was useful to you, [consider supporting its development](https://alltuner.com/sponsor/).
-
----
-
-<p align="center">
-  Built by <a href="https://davidpoblador.com">David Poblador i Garcia</a> with the support of <a href="https://alltuner.com">All Tuner Labs</a>.<br>
-  Made with ❤️ in Poblenou, Barcelona.
-</p>
+vacant is an open source project by [All Tuner Labs](https://www.alltuner.com/).
