@@ -2,6 +2,13 @@
 
 This is the changelog of the command and the Rust crate. The packages release together with it: see the [Python package changelog](https://github.com/alltuner/vacant/blob/main/python/CHANGELOG.md) and the [npm package changelog](https://github.com/alltuner/vacant/blob/main/js/CHANGELOG.md).
 
+## [0.4.21](https://github.com/alltuner/vacant/compare/vacant-v0.4.20...vacant-v0.4.21) (2026-12-14)
+
+
+### Documentation Updates
+
+* add the vacant-cli docs and landing site on the All Tuner docs kit ([#246](https://github.com/alltuner/vacant/issues/246)) ([f63370c](https://github.com/alltuner/vacant/commit/f63370c793c165b28208a64c2639c0ce00691b19))
+
 ## [0.4.20](https://github.com/alltuner/vacant/compare/vacant-v0.4.19...vacant-v0.4.20) (2026-12-14)
 
 
