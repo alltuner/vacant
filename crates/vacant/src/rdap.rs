@@ -48,7 +48,12 @@ pub struct Clients {
 pub fn build_client(timeout: Duration) -> Result<Clients, reqwest::Error> {
     // rustls 0.23 with rustls-no-provider needs an explicit provider install.
     // The call is idempotent across the process; ignoring Err lets repeated calls succeed.
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    // ring's provider is deprecated for lacking post-quantum key exchange. The
+    // replacement, aws-lc-rs, needs a C toolchain with CMake that the maturin
+    // manylinux and napi cross-compile builds do not provide, so stay on ring.
+    #[allow(deprecated)]
+    let provider = rustls::crypto::ring::default_provider();
+    let _ = provider.install_default();
     let base = || {
         reqwest::Client::builder()
             .timeout(timeout)
