@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="https://brand.alltuner.com/logos/vacant/horizontal.png" alt="vacant" width="500">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://brand.alltuner.com/logos/vacant/carved/horizontal-on-dark.svg">
+    <img src="https://brand.alltuner.com/logos/vacant/carved/horizontal.svg" alt="vacant">
+  </picture>
 </p>
 
 <p align="center">
