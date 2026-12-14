@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.20](https://github.com/alltuner/vacant/compare/vacant-py-v0.4.19...vacant-py-v0.4.20) (2026-12-14)
+
+
+### Miscellaneous Chores
+
+* **deps:** refresh rules.toml from PSL + RDAP ([#216](https://github.com/alltuner/vacant/issues/216)) ([cad548f](https://github.com/alltuner/vacant/commit/cad548f5eb26ce4f0f8ffbfb9c8ab0135fe87d87))
+
 ## [0.4.19](https://github.com/alltuner/vacant/compare/vacant-py-v0.4.18...vacant-py-v0.4.19) (2026-10-13)
 
 

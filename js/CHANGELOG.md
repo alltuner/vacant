@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.4.20](https://github.com/alltuner/vacant/compare/vacant-js-v0.4.19...vacant-js-v0.4.20) (2026-12-14)
+
+
+### Miscellaneous Chores
+
+* **deps:** refresh rules.toml from PSL + RDAP ([#216](https://github.com/alltuner/vacant/issues/216)) ([cad548f](https://github.com/alltuner/vacant/commit/cad548f5eb26ce4f0f8ffbfb9c8ab0135fe87d87))
+* **deps:** update dependency @modelcontextprotocol/sdk to v1.32.2 ([#224](https://github.com/alltuner/vacant/issues/224)) ([ee22410](https://github.com/alltuner/vacant/commit/ee22410e45e0eb198bd150f910c6ddcae2e5f819))
+* **deps:** update dependency @napi-rs/cli to v3.12.0 ([#218](https://github.com/alltuner/vacant/issues/218)) ([bae2ce0](https://github.com/alltuner/vacant/commit/bae2ce00e7cbb67304d16e3fa2dbd3e76a3b53a0))
+* **deps:** update dependency @types/node to v22.20.8 ([#227](https://github.com/alltuner/vacant/issues/227)) ([6c80762](https://github.com/alltuner/vacant/commit/6c80762f4f30af1659005bdde307b5832b7048d1))
+* **deps:** update dependency node to v26 ([#244](https://github.com/alltuner/vacant/issues/244)) ([3467d4b](https://github.com/alltuner/vacant/commit/3467d4bb536c81cc973acc5354647c9109425168))
+* **deps:** update dependency tsdown to v0.23.10 ([#223](https://github.com/alltuner/vacant/issues/223)) ([9e0a758](https://github.com/alltuner/vacant/commit/9e0a758e1e8bc2d89c15f4b2a59a804f654062ae))
+
+
+### CI/CD Changes
+
+* silence npm publish warnings in the release job ([#211](https://github.com/alltuner/vacant/issues/211)) ([db8b24e](https://github.com/alltuner/vacant/commit/db8b24e4845103f82a84333994b37211d8e03465))
+
 ## [0.4.19](https://github.com/alltuner/vacant/compare/vacant-js-v0.4.18...vacant-js-v0.4.19) (2026-10-13)
 
 
