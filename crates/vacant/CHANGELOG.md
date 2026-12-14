@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.20](https://github.com/alltuner/vacant/compare/vacant-v0.4.19...vacant-v0.4.20) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** keep the ring rustls provider with a scoped deprecation allow ([#230](https://github.com/alltuner/vacant/issues/230)) ([87a9a99](https://github.com/alltuner/vacant/commit/87a9a99781409d9af81d09cd5947a0b51c9b6514))
+* **deps:** update rust crate rusqlite to 0.44 ([#242](https://github.com/alltuner/vacant/issues/242)) ([a49f29e](https://github.com/alltuner/vacant/commit/a49f29edd8a41c54699faf01b3ae738ace40d5f0))
+
+
+### Miscellaneous Chores
+
+* **deps:** refresh rules.toml from PSL + RDAP ([#216](https://github.com/alltuner/vacant/issues/216)) ([cad548f](https://github.com/alltuner/vacant/commit/cad548f5eb26ce4f0f8ffbfb9c8ab0135fe87d87))
+
 ## [0.4.19](https://github.com/alltuner/vacant/compare/vacant-v0.4.18...vacant-v0.4.19) (2026-10-13)
 
 
