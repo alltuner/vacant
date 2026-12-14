@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.22](https://github.com/alltuner/vacant/compare/vacant-py-v0.4.21...vacant-py-v0.4.22) (2026-12-14)
+
+
+### Documentation Updates
+
+* shorten the crate, Python and npm READMEs and link to the site ([#248](https://github.com/alltuner/vacant/issues/248)) ([5b04012](https://github.com/alltuner/vacant/commit/5b04012d806eba1b9722c3ad70f81bf567479d43))
+
 ## [0.4.21](https://github.com/alltuner/vacant/compare/vacant-py-v0.4.20...vacant-py-v0.4.21) (2026-12-14)
 
 
