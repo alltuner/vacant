@@ -31,10 +31,7 @@ concurrency:
 jobs:
   release-please:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      issues: write
-      pull-requests: write
+    permissions: {}
     outputs:
       engine_release_created: ${{ steps.release.outputs['crates/vacant--release_created'] }}
       engine_tag_name: ${{ steps.release.outputs['crates/vacant--tag_name'] }}
@@ -44,10 +41,21 @@ jobs:
       js_release_created: ${{ steps.release.outputs['js--release_created'] }}
       js_tag_name: ${{ steps.release.outputs['js--tag_name'] }}
     steps:
+      # Pull requests opened with GITHUB_TOKEN start no workflows. The app token does.
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+
       - id: release
         if: github.event_name != 'workflow_dispatch' || (inputs.engine_tag == '' && inputs.python_tag == '' && inputs.js_tag == '')
         uses: googleapis/release-please-action@v5
         with:
+          token: ${{ steps.app-token.outputs.token }}
           config-file: .release-please-config.json
           manifest-file: .release-please-manifest.json
 
