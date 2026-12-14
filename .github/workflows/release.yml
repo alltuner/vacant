@@ -31,6 +31,7 @@ concurrency:
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    environment: release
     permissions: {}
     outputs:
       engine_release_created: ${{ steps.release.outputs['crates/vacant--release_created'] }}
