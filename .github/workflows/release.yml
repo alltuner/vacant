@@ -358,6 +358,53 @@ jobs:
         with:
           skip-existing: true
 
+  # Registers the PyPI package with the official MCP registry. The registry reads
+  # the package README from PyPI's JSON API to check for the `mcp-name` marker,
+  # so this runs only after publish-pypi succeeds. `login github-oidc` grants
+  # io.github.alltuner/* (the repository owner) to this workflow run.
+  publish-mcp-registry:
+    needs: [resolve-tags, publish-pypi]
+    if: needs.resolve-tags.outputs.python_tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      # Bump deliberately; the pinned release is verified against its Sigstore bundle below.
+      MCP_PUBLISHER_VERSION: v1.8.31
+    steps:
+      # server.json at the python tag carries the version release-please just released.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.resolve-tags.outputs.python_tag }}
+          persist-credentials: false
+
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Authenticate to MCP Registry
+        run: ./mcp-publisher login github-oidc
+
+      # publish retries for up to 4 minutes while a fresh PyPI upload is not yet
+      # visible. --skip-existing makes a re-dispatch of the same tag a no-op.
+      - name: Publish server to MCP Registry
+        run: ./mcp-publisher publish --skip-existing
+
   build-js-linux:
     needs: [release-please, resolve-tags]
     if: needs.resolve-tags.outputs.js_tag != ''
