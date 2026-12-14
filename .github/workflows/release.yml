@@ -19,8 +19,7 @@ on:
         type: string
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 # Serialize release runs so back-to-back releases queue instead of contending
 # for the runner pool. cancel-in-progress stays false: an in-flight publish must
@@ -32,6 +31,10 @@ concurrency:
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
     outputs:
       engine_release_created: ${{ steps.release.outputs['crates/vacant--release_created'] }}
       engine_tag_name: ${{ steps.release.outputs['crates/vacant--tag_name'] }}
