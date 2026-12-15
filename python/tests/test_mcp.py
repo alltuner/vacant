@@ -1,10 +1,17 @@
 import builtins
+import json
+import subprocess
+import sys
+import textwrap
+from importlib.metadata import version
 from typing import Any
 
+import anyio
 import pytest
+from mcp.server.mcpserver.exceptions import ToolError
 
 from vacant.cli import _run_mcp
-from vacant.mcp import check_domains
+from vacant.mcp import check_domains, server
 
 
 def test_check_domains_returns_status_per_input():
@@ -37,6 +44,65 @@ def test_missing_extra_says_how_to_install_it(monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_other_import_errors_are_not_hidden(monkeypatch: pytest.MonkeyPatch) -> None:
-    _fail_mcp_import(monkeypatch, "mcp.server.fastmcp")
-    with pytest.raises(ModuleNotFoundError, match="mcp.server.fastmcp"):
+    _fail_mcp_import(monkeypatch, "mcp.server.mcpserver")
+    with pytest.raises(ModuleNotFoundError, match="mcp.server.mcpserver"):
         _run_mcp()
+
+
+def test_server_reports_the_vacant_version():
+    assert server.version == version("vacant")
+
+
+def test_check_domains_tool_schema():
+    (tool,) = anyio.run(server.list_tools)
+    assert tool.name == "check_domains"
+    assert tool.description is not None
+    assert tool.description.startswith("Check domain availability across any TLD")
+    properties = tool.input_schema["properties"]
+    assert properties["domains"]["type"] == "array"
+    assert properties["domains"]["items"] == {"type": "string"}
+    assert properties["verify"]["type"] == "boolean"
+    assert properties["verify"]["default"] is False
+    assert tool.input_schema["required"] == ["domains"]
+    assert tool.output_schema is not None
+    assert tool.output_schema["required"] == ["result"]
+    assert tool.output_schema["properties"]["result"]["type"] == "array"
+    assert set(tool.output_schema["$defs"]["DomainStatus"]["required"]) == {"domain", "status"}
+
+
+def test_check_domains_tool_result_shape():
+    result = anyio.run(
+        server.call_tool, "check_domains", {"domains": ["this-is-clearly-not-a-domain.example"]}
+    )
+    expected = {"domain": "this-is-clearly-not-a-domain.example", "status": "invalid"}
+    assert not result.is_error
+    assert result.structured_content == {"result": [expected]}
+    assert [json.loads(block.text) for block in result.content] == [expected]
+
+
+def test_check_domains_tool_rejects_missing_domains():
+    with pytest.raises(ToolError, match="Field required"):
+        anyio.run(server.call_tool, "check_domains", {})
+
+
+def test_concurrent_first_calls_do_not_deadlock():
+    # The server runs tools on worker threads. Two first calls at once must not hang.
+    script = textwrap.dedent(
+        """
+        import threading
+        from vacant import check_many
+
+        barrier = threading.Barrier(2)
+
+        def run(domain):
+            barrier.wait()
+            check_many([domain])
+
+        threads = [threading.Thread(target=run, args=(d,)) for d in ("google.com", "github.com")]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        """
+    )
+    subprocess.run([sys.executable, "-c", script], check=True, timeout=60)

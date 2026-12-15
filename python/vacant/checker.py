@@ -1,4 +1,5 @@
 import enum
+import threading
 from dataclasses import dataclass
 from importlib.resources import files
 from typing import TYPE_CHECKING
@@ -29,14 +30,19 @@ class Result:
 
 
 _rules_loaded = False
+_rules_lock = threading.Lock()
 
 
 def _ensure_rules_loaded() -> None:
+    # load_rules takes a write lock while holding the GIL, so it must never run while another
+    # thread is inside check_many: that thread would wait for the GIL, and the write for it.
     global _rules_loaded
     if _rules_loaded:
         return
-    _core.load_rules(str(files("vacant") / "rules.toml"))
-    _rules_loaded = True
+    with _rules_lock:
+        if not _rules_loaded:
+            _core.load_rules(str(files("vacant") / "rules.toml"))
+            _rules_loaded = True
 
 
 def _coerce_cache(cache: "DiskCache | str | None"):
