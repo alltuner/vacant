@@ -15,24 +15,22 @@ def test_check_single_invalid():
     assert r.status is Status.INVALID
 
 
-def test_invalid_below_registrable_does_not_poison_cache(tmp_path):
-    cache = DiskCache(tmp_path / "results.db")
-    results = check_many(["vacant.alltuner.com"], cache=cache)
-    assert results[0].status is Status.INVALID
-    assert results[0].domain == "alltuner.com"
-    assert cache.get("alltuner.com", ttl=86_400) is None
-    assert cache.get("vacant.alltuner.com", ttl=86_400) is None
+def test_subdomain_checks_its_registrable_name():
+    result = check("www.google.com")
+    assert result.input == "www.google.com"
+    assert result.domain == "google.com"
+    assert result.status is not Status.INVALID
 
 
 def test_disk_cache_put_skips_invalid(tmp_path):
     cache = DiskCache(tmp_path / "results.db")
     cache.put(
         Result(
-            input="vacant.alltuner.com",
+            input="alltuner.com",
             domain="alltuner.com",
             zone="com",
             status=Status.INVALID,
-            detail="below the registrable level",
+            detail="not a registrable name",
         )
     )
     assert cache.get("alltuner.com", ttl=86_400) is None

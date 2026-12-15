@@ -30,7 +30,7 @@ function registerCheckDomains(server: McpServer, zod: typeof z): void {
     {
       description: CHECK_DOMAINS_DESCRIPTION,
       inputSchema: {
-        domains: zod.array(zod.string()).describe("Full domain names with their TLD, such as example.com. At most 500 per call. URLs are reduced to their host, and subdomains such as www.example.com are invalid. Blank entries and entries that start with '#' are skipped."),
+        domains: zod.array(zod.string()).describe("Full domain names with their TLD, such as example.com. At most 500 per call. URLs and subdomains are reduced to the name you would register: www.example.com is checked as example.com. Blank entries and entries that start with '#' are skipped."),
         verify: zod
           .boolean()
           .default(false)

@@ -1,5 +1,5 @@
 // ABOUTME: End-to-end tests for the orchestrator's cache-write contract.
-// ABOUTME: Guards against re-introducing input-shape Invalid results poisoning the cache.
+// ABOUTME: Rows are keyed by registrable name, and verdicts that need no network are not stored.
 
 use std::str::FromStr;
 use std::time::Duration;
@@ -30,30 +30,23 @@ fn dns() -> DnsClient {
 }
 
 #[test]
-fn invalid_below_registrable_does_not_poison_cache() {
+fn subdomain_uses_the_row_of_its_registrable_name() {
     let tmp = TempDir::new().expect("tempdir");
     let cache = DiskCache::open(&tmp.path().join("results.db")).expect("open cache");
-    let rs = rules();
-    let dc = dns();
+    cache
+        .put("alltuner.com", "com", "registered", "delegated")
+        .expect("cache put");
 
-    // 1) Seed the cache by checking a subdomain — precheck returns Invalid
-    //    ("below the registrable level"). No DNS is needed for the verdict.
-    let inputs = vec!["vacant.alltuner.com".to_string()];
-    let results = check_many(&rs, &dc, Some(&cache), &inputs, 86_400, 1, false);
-    assert_eq!(results[0].status.as_str(), "invalid");
+    let inputs = vec!["https://www.docs.alltuner.com/x".to_string()];
+    let results = check_many(&rules(), &dns(), Some(&cache), &inputs, 86_400, 1, false);
+    assert_eq!(results[0].input, inputs[0]);
     assert_eq!(results[0].domain, "alltuner.com");
+    assert_eq!(results[0].status.as_str(), "registered");
+    assert!(results[0].from_cache);
 
-    // 2) The cache must NOT contain a row for the registrable name —
-    //    otherwise any later query for alltuner.com (or its siblings/parents)
-    //    would surface this stale "below the registrable level" detail.
-    let row = cache.get("alltuner.com", 86_400).expect("cache get");
-    assert!(
-        row.is_none(),
-        "cache was poisoned with an Invalid result keyed by registrable name: {row:?}"
-    );
-
-    // And nothing under the input-shape key either.
-    let row = cache.get("vacant.alltuner.com", 86_400).expect("cache get");
+    let row = cache
+        .get("www.docs.alltuner.com", 86_400)
+        .expect("cache get");
     assert!(row.is_none());
 }
 

@@ -41,7 +41,6 @@ pub struct ZoneMatch {
     pub zone: String,
     pub label: String,
     pub registered: String,
-    pub extra: Vec<String>,
 }
 
 pub enum MatchResult<'a> {
@@ -193,12 +192,10 @@ impl RuleSet {
             if self.zones.contains_key(&candidate) {
                 let label = labels[j - 1].to_string();
                 let registered = labels[j - 1..].join(".");
-                let extra = labels[..j - 1].iter().map(|s| s.to_string()).collect();
                 return Some(ZoneMatch {
                     zone: candidate,
                     label,
                     registered,
-                    extra,
                 });
             }
         }
@@ -245,18 +242,6 @@ impl RuleSet {
                 };
             }
         };
-        if !m.extra.is_empty() {
-            let detail = format!(
-                "'{cleaned}' is below the registrable level for zone '{}' (registrable name would be '{}')",
-                m.zone, m.registered
-            );
-            return PreCheck::Verdict {
-                status: Status::Invalid,
-                detail,
-                zone: m.zone,
-                registered: m.registered,
-            };
-        }
         let policy = self.policy_for(&m.zone);
         let (zone, label, registered) = (m.zone, m.label, m.registered);
 

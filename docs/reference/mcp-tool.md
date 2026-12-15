@@ -11,7 +11,7 @@ sidebar:
 
 | Argument | Type | Description |
 |---|---|---|
-| `domains` | array of strings | Full domain names with their TLD, such as `example.com`. URLs are reduced to their host. Subdomains are `invalid`. Blank entries and entries that start with `#` are skipped. Required. |
+| `domains` | array of strings | Full domain names with their TLD, such as `example.com`. URLs and subdomains are reduced to the name you would register. Blank entries and entries that start with `#` are skipped. Required. |
 | `verify` | boolean | Confirm undelegated names against the registry (RDAP), so they resolve to `available` or `registered` instead of `unconfirmed`. The default is `false`. |
 
 The tool takes at most 500 names per call, not counting the skipped entries. With more, it checks nothing and returns an error that states the limit.
@@ -29,7 +29,7 @@ The tool returns an object with one field, `result`: a list with one entry per c
 }
 ```
 
-The `domain` field holds the normalized name. When vacant cannot normalize an input, it holds the input as given. The `status` field has one of the values in [Statuses](/docs/reference/statuses/).
+The `domain` field holds the name that was checked, such as `example.com` for `www.example.com`. When vacant cannot normalize an input, it holds the input as given. The `status` field has one of the values in [Statuses](/docs/reference/statuses/).
 
 The server skips the entries that you pass blank or with a `#`, so they do not appear in `result`.
 

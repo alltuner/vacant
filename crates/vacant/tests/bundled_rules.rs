@@ -3,7 +3,7 @@
 
 use std::str::FromStr;
 
-use vacant::{normalize_input, PreCheck, RuleSet};
+use vacant::{normalize_input, PreCheck, RuleSet, Status};
 
 const BUNDLED_RULES: &str = include_str!("../data/rules.toml");
 
@@ -54,5 +54,34 @@ fn idn_second_level_suffix_is_a_zone_not_a_name() {
             assert_eq!(label, "vacant-test");
         }
         other => panic!("expected Proceed, got {other:?}"),
+    }
+}
+
+#[test]
+fn subdomains_proceed_with_their_registrable_name() {
+    let rules = rules();
+    for (input, expected_zone, expected) in [
+        ("www.google.com", "com", "google.com"),
+        ("a.b.c.google.com", "com", "google.com"),
+        ("www.example.co.uk", "co.uk", "example.co.uk"),
+        ("example.co.uk", "co.uk", "example.co.uk"),
+    ] {
+        match precheck(&rules, input) {
+            PreCheck::Proceed {
+                zone, registered, ..
+            } => {
+                assert_eq!(zone, expected_zone, "{input}");
+                assert_eq!(registered, expected, "{input}");
+            }
+            other => panic!("{input} should proceed, got {other:?}"),
+        }
+    }
+}
+
+#[test]
+fn bare_suffix_is_invalid() {
+    match precheck(&rules(), "co.uk") {
+        PreCheck::Verdict { status, .. } => assert_eq!(status, Status::Invalid),
+        other => panic!("co.uk is a suffix, got {other:?}"),
     }
 }
