@@ -29,14 +29,14 @@ Repository = "https://github.com/alltuner/vacant"
 "Hosted web UI" = "https://vacant.alltuner.com"
 
 [project.optional-dependencies]
-mcp = ["mcp>=1.27,<2"]
+mcp = ["mcp>=2.3,<3"]
 
 [project.scripts]
 vacant = "vacant.cli:main"
 
 [dependency-groups]
 dev = [
-    "mcp>=1.27,<2",
+    "mcp>=2.3,<3",
     "pytest>=9.0",
     "ruff>=0.14",
 ]
