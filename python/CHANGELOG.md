@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.25](https://github.com/alltuner/vacant/compare/vacant-py-v0.4.24...vacant-py-v0.4.25) (2026-12-15)
+
+
+### Features
+
+* check the registrable name when the input is a subdomain ([#267](https://github.com/alltuner/vacant/issues/267)) ([0312c38](https://github.com/alltuner/vacant/commit/0312c382ce859688c7c3692494099688e53cbbb0))
+* **mcp:** move the Python MCP server to the mcp 2 SDK ([#263](https://github.com/alltuner/vacant/issues/263)) ([53f29f9](https://github.com/alltuner/vacant/commit/53f29f92631adda7c71171a88a6d3e0e28a497a7))
+
+
+### Bug Fixes
+
+* **mcp:** return an error above 500 names instead of dropping the rest ([#266](https://github.com/alltuner/vacant/issues/266)) ([a77d145](https://github.com/alltuner/vacant/commit/a77d145e2554263f996c85807c951190e75e69b8))
+* **python:** two first check_many calls at the same time no longer hang the process ([53f29f9](https://github.com/alltuner/vacant/commit/53f29f92631adda7c71171a88a6d3e0e28a497a7))
+
 ## [0.4.24](https://github.com/alltuner/vacant/compare/vacant-py-v0.4.23...vacant-py-v0.4.24) (2026-12-15)
 
 

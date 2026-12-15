@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.25](https://github.com/alltuner/vacant/compare/vacant-js-v0.4.24...vacant-js-v0.4.25) (2026-12-15)
+
+
+### Features
+
+* check the registrable name when the input is a subdomain ([#267](https://github.com/alltuner/vacant/issues/267)) ([0312c38](https://github.com/alltuner/vacant/commit/0312c382ce859688c7c3692494099688e53cbbb0))
+
+
+### Bug Fixes
+
+* **mcp:** return an error above 500 names instead of dropping the rest ([#266](https://github.com/alltuner/vacant/issues/266)) ([a77d145](https://github.com/alltuner/vacant/commit/a77d145e2554263f996c85807c951190e75e69b8))
+
 ## [0.4.24](https://github.com/alltuner/vacant/compare/vacant-js-v0.4.23...vacant-js-v0.4.24) (2026-12-15)
 
 
