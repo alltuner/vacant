@@ -1,0 +1,8 @@
+# ABOUTME: Short texts that open a version on the changelog page, written by hand for the releases that need one.
+# ABOUTME: The key is the version without "v". The build fails if the changelog has no such version.
+
+"0.4.15": |
+  vacant can now check names under internationalised TLDs such as `.москва`, and confirm names in more zones, `.de` included.
+
+"0.4.5": |
+  A name with no DNS delegation is now "unconfirmed", not "available", because a registered name on hold looks the same in DNS. Add `--verify` to ask the registry.
