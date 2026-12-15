@@ -13,7 +13,7 @@ Every result has one of six statuses. The values are the same in the command, th
 | `available` | The name has no delegation, and the registry's RDAP endpoint answered 404. It appears only with `--verify`. |
 | `unconfirmed` | The name has no delegation (NXDOMAIN or NODATA), but vacant did not confirm it with the registry. It is probably free. |
 | `reserved` | The registry's rules do not allow the name, for example `ab.eu`, because `.eu` needs 3 characters or more. |
-| `invalid` | The input is not a registrable name: it is empty, has no TLD, uses a TLD that is not in the Public Suffix List, or sits below the registrable level, as `www.example.com` does. |
+| `invalid` | The input is not a registrable name: it is empty, has no TLD, uses a TLD that is not in the Public Suffix List, or is itself a registry suffix, as `co.uk` is. |
 | `unknown` | The check failed, because of a transport error or an ambiguous registry answer. |
 
 With `--verify`, an `unconfirmed` name changes in this way: an RDAP 404 makes it `available`, an RDAP 200 makes it `registered` (for example, a domain on hold), and an inconclusive answer leaves it `unconfirmed`. A zone with no RDAP endpoint stays `unconfirmed`.

@@ -18,7 +18,7 @@ cat candidates.txt | vacant
 
 vacant also accepts pasted URLs. It strips the scheme, user, port, path, query and trailing dot, and it lowercases the name. A name with non-ASCII letters is converted to its `xn--` form.
 
-A name below the registrable level is `invalid`: `www.anthropic.com` gets that status, with the registrable name `anthropic.com` in the detail.
+For a subdomain, vacant checks the name you would register: `www.anthropic.com` gives the result for `anthropic.com`. With `--detail`, the `input` field holds the name you gave.
 
 ## Screen first, then confirm
 

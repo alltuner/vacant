@@ -157,7 +157,7 @@ proptest! {
     }
 
     #[test]
-    fn extra_labels_above_zone_are_invalid(
+    fn subdomains_resolve_to_their_registrable_name(
         sub in ldh_label(1, 8)
             .prop_filter("must be valid LDH at edges", |s| !s.starts_with('-') && !s.ends_with('-')),
         label in ldh_label(3, 8)
@@ -165,13 +165,7 @@ proptest! {
     ) {
         let rs = ruleset();
         let domain = format!("{sub}.{label}.cat");
-        match rs.precheck(&domain) {
-            PreCheck::Verdict { status, detail, .. } => {
-                prop_assert_eq!(status, Status::Invalid);
-                prop_assert!(detail.contains("below the registrable level"), "got {}", detail);
-            }
-            other => prop_assert!(false, "expected invalid verdict, got {other:?}"),
-        }
+        prop_assert_eq!(rs.precheck(&domain), rs.precheck(&format!("{label}.cat")));
     }
 
     #[test]
