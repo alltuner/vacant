@@ -38,6 +38,7 @@ To start the MCP server, run `uvx --from 'vacant[mcp]' vacant mcp`.
 - [MCP server](https://vacant-cli.alltuner.com/docs/guides/mcp-server/)
 - [CLI reference](https://vacant-cli.alltuner.com/docs/reference/cli/)
 - [Changelog](https://vacant-cli.alltuner.com/docs/changelog/)
+- [Vacant](https://vacant.alltuner.com/): check names in the browser, with nothing to install.
 - [Project site](https://vacant-cli.alltuner.com/) and [source](https://github.com/alltuner/vacant)
 
 MIT license. vacant is an open source project by [All Tuner Labs](https://www.alltuner.com/).

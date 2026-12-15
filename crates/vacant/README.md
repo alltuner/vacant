@@ -30,6 +30,7 @@ Without `--verify`, a name with no delegation reports `unconfirmed`. `--verify` 
 - [Statuses](https://vacant-cli.alltuner.com/docs/reference/statuses/): what each status means.
 - [MCP server](https://vacant-cli.alltuner.com/docs/guides/mcp-server/): run `vacant mcp` for coding agents.
 - [Changelog](https://vacant-cli.alltuner.com/docs/changelog/)
+- [Vacant](https://vacant.alltuner.com/): check names in the browser, with nothing to install.
 - [Project site](https://vacant-cli.alltuner.com/) and [source](https://github.com/alltuner/vacant)
 
 MIT license. vacant is an open source project by [All Tuner Labs](https://www.alltuner.com/).
