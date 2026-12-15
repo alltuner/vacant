@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.24](https://github.com/alltuner/vacant/compare/vacant-py-v0.4.23...vacant-py-v0.4.24) (2026-12-15)
+
+
+### Bug Fixes
+
+* **mcp:** keep the mcp dependency below 2, so the Python MCP server starts ([#260](https://github.com/alltuner/vacant/issues/260)) ([83cbbf7](https://github.com/alltuner/vacant/commit/83cbbf72da73ba7164d9745834fbf931975d3069))
+
+
+### Documentation Updates
+
+* link the hosted web app and point the package metadata at the site ([#255](https://github.com/alltuner/vacant/issues/255)) ([bc2c249](https://github.com/alltuner/vacant/commit/bc2c249aa3dd4cd9e52a8bc33962c291c2ef9154))
+
 ## [0.4.23](https://github.com/alltuner/vacant/compare/vacant-py-v0.4.22...vacant-py-v0.4.23) (2026-12-15)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.24](https://github.com/alltuner/vacant/compare/vacant-js-v0.4.23...vacant-js-v0.4.24) (2026-12-15)
+
+
+### Documentation Updates
+
+* link the hosted web app and point the package metadata at the site ([#255](https://github.com/alltuner/vacant/issues/255)) ([bc2c249](https://github.com/alltuner/vacant/commit/bc2c249aa3dd4cd9e52a8bc33962c291c2ef9154))
+
 ## [0.4.23](https://github.com/alltuner/vacant/compare/vacant-js-v0.4.22...vacant-js-v0.4.23) (2026-12-15)
 
 
