@@ -6,13 +6,13 @@
 
 [meta]
 # Refreshed by `uv run ingest/psl.py` (in CI weekly).
-psl_version = "2026-12-07_11-29-04_UTC"
-psl_commit = "f28627ad3c98a51859b832beaf45185a3da651ff"
-psl_imported_at = "2026-12-07T18:00:42Z"
+psl_version = "2026-12-13_18-26-49_UTC"
+psl_commit = "52389f110536e0a394bb64e93ed532183506f2da"
+psl_imported_at = "2026-12-15T00:03:23Z"
 # Refreshed by `uv run ingest/rdap.py` (in CI weekly).
 rdap_publication = "2026-12-02T20:00:03Z"
-rdap_imported_at = "2026-12-07T18:01:20Z"
-rdap_probed_at = "2026-12-07T18:01:20Z"
+rdap_imported_at = "2026-12-15T00:03:50Z"
+rdap_probed_at = "2026-12-15T00:03:50Z"
 forbidden_nominet_count = 64
 forbidden_nominet_hash = "aa793b4828af623c"
 forbidden_nominet_fetched_at = "2026-06-15T09:07:18Z"
