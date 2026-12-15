@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.23](https://github.com/alltuner/vacant/compare/vacant-js-v0.4.22...vacant-js-v0.4.23) (2026-12-15)
+
+
+### Miscellaneous Chores
+
+* **deps:** refresh rules.toml from PSL + RDAP ([#250](https://github.com/alltuner/vacant/issues/250)) ([78b97c0](https://github.com/alltuner/vacant/commit/78b97c0c5874456f0315d57346bd3b08c6635776))
+
 ## [0.4.22](https://github.com/alltuner/vacant/compare/vacant-js-v0.4.21...vacant-js-v0.4.22) (2026-12-14)
 
 
