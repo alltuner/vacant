@@ -15,7 +15,9 @@ from vacant import Status, check_many
 def _run_mcp() -> None:
     try:
         from vacant.mcp import serve
-    except ImportError:
+    except ModuleNotFoundError as error:
+        if error.name != "mcp":
+            raise
         sys.exit(
             "The MCP server needs the 'mcp' extra. Run it with:\n"
             "  uvx --from 'vacant[mcp]' vacant mcp"
