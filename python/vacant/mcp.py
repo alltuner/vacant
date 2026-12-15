@@ -4,9 +4,11 @@ Run it with `vacant mcp` (needs the `mcp` extra: `uvx --from 'vacant[mcp]' vacan
 """
 
 from importlib.metadata import version
+from typing import Annotated
 
 from mcp.server.mcpserver import MCPServer
-from pydantic import BaseModel
+from mcp.server.mcpserver.exceptions import ToolError
+from pydantic import BaseModel, Field
 
 from vacant import check_many
 
@@ -21,10 +23,30 @@ class DomainStatus(BaseModel):
 
 
 @server.tool()
-def check_domains(domains: list[str], verify: bool = False) -> list[DomainStatus]:
+def check_domains(
+    domains: Annotated[
+        list[str],
+        Field(
+            description=(
+                "Full domain names with their TLD, such as example.com. At most 500 per call. "
+                "URLs are reduced to their host, and subdomains such as www.example.com are "
+                "invalid. Blank entries and entries that start with '#' are skipped."
+            )
+        ),
+    ],
+    verify: Annotated[
+        bool,
+        Field(
+            description=(
+                "Confirm undelegated names against the registry (RDAP), so they resolve to "
+                "'available' or 'registered' instead of 'unconfirmed'."
+            )
+        ),
+    ] = False,
+) -> list[DomainStatus]:
     """Check domain availability across any TLD via authoritative DNS.
 
-    Pass one name or many; returns one {domain, status} per input, in order.
+    Pass one name or many; returns one {domain, status} per name, in order.
     status is one of: registered, available, unconfirmed, reserved, invalid, unknown.
 
     'available' only ever appears when verify=true, which confirms undelegated
@@ -34,7 +56,12 @@ def check_domains(domains: list[str], verify: bool = False) -> list[DomainStatus
     free; leave it false to cheaply screen a large list down to candidates.
     """
     cleaned = [d.strip() for d in domains if d.strip() and not d.strip().startswith("#")]
-    results = check_many(cleaned[:_MAX_DOMAINS], verify=verify)
+    if len(cleaned) > _MAX_DOMAINS:
+        raise ToolError(
+            f"got {len(cleaned)} names, but a call takes at most {_MAX_DOMAINS}. "
+            "Split the list into several calls."
+        )
+    results = check_many(cleaned, verify=verify)
     return [DomainStatus(domain=r.domain or r.input, status=r.status.value) for r in results]
 
 

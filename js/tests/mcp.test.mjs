@@ -75,3 +75,19 @@ test('skips blank and comment entries', async () => {
   assert.equal(entries.length, 1)
   assert.equal(entries[0].domain, 'google.com')
 })
+
+test('rejects more than 500 names', async () => {
+  const call = (id, count) =>
+    JSON.stringify({
+      jsonrpc: '2.0',
+      id,
+      method: 'tools/call',
+      params: { name: 'check_domains', arguments: { domains: [...Array(count).fill('not a domain'), '# a comment'] } },
+    })
+  const responses = await runSession([INIT, INITIALIZED, call(2, 500), call(3, 501)])
+
+  assert.equal(byId(responses, 2).result.structuredContent.result.length, 500)
+  const { isError, content } = byId(responses, 3).result
+  assert.equal(isError, true)
+  assert.match(content[0].text, /got 501 names.*at most 500/)
+})

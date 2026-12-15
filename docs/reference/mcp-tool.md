@@ -11,10 +11,10 @@ sidebar:
 
 | Argument | Type | Description |
 |---|---|---|
-| `domains` | array of strings | Domain names to check. Blank entries and entries that start with `#` are skipped. Required. |
+| `domains` | array of strings | Full domain names with their TLD, such as `example.com`. URLs are reduced to their host. Subdomains are `invalid`. Blank entries and entries that start with `#` are skipped. Required. |
 | `verify` | boolean | Confirm undelegated names against the registry (RDAP), so they resolve to `available` or `registered` instead of `unconfirmed`. The default is `false`. |
 
-The tool checks at most 500 names per call. It drops the names after the 500th.
+The tool takes at most 500 names per call, not counting the skipped entries. With more, it checks nothing and returns an error that states the limit.
 
 ## Output
 

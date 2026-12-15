@@ -13,7 +13,7 @@ const MAX_DOMAINS = 500
 
 const CHECK_DOMAINS_DESCRIPTION = `Check domain availability across any TLD via authoritative DNS.
 
-Pass one name or many; returns one {domain, status} per input, in order.
+Pass one name or many; returns one {domain, status} per name, in order.
 status is one of: registered, available, unconfirmed, reserved, invalid, unknown.
 
 'available' only ever appears when verify=true, which confirms undelegated names \
@@ -30,11 +30,11 @@ function registerCheckDomains(server: McpServer, zod: typeof z): void {
     {
       description: CHECK_DOMAINS_DESCRIPTION,
       inputSchema: {
-        domains: zod.array(zod.string()).describe('Domain names to check. Blank entries and ones starting with "#" are skipped.'),
+        domains: zod.array(zod.string()).describe("Full domain names with their TLD, such as example.com. At most 500 per call. URLs are reduced to their host, and subdomains such as www.example.com are invalid. Blank entries and entries that start with '#' are skipped."),
         verify: zod
           .boolean()
           .default(false)
-          .describe('Confirm undelegated names against the registry (RDAP) so they resolve to "available" or "registered" rather than "unconfirmed".'),
+          .describe("Confirm undelegated names against the registry (RDAP), so they resolve to 'available' or 'registered' instead of 'unconfirmed'."),
       },
       // MCP requires structured output to have an object root, so the per-input
       // list is nested under `result` — matching the Python and Rust servers.
@@ -44,7 +44,11 @@ function registerCheckDomains(server: McpServer, zod: typeof z): void {
       const cleaned = domains
         .map((d) => d.trim())
         .filter((d) => d.length > 0 && !d.startsWith('#'))
-        .slice(0, MAX_DOMAINS)
+      if (cleaned.length > MAX_DOMAINS) {
+        throw new Error(
+          `got ${cleaned.length} names, but a call takes at most ${MAX_DOMAINS}. Split the list into several calls.`,
+        )
+      }
       const result = checkMany(cleaned, { verify }).map((r) => ({
         domain: r.domain || r.input,
         status: r.status,
