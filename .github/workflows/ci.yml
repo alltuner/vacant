@@ -88,6 +88,13 @@ jobs:
         run: uv run python -c "from vacant import check_many; r = check_many(['google.com'])[0]; assert r.status.value in {'registered','reserved'}, r"
         working-directory: python
 
+      # uvx ignores uv.lock, so this gets the dependencies a new install gets.
+      - name: Start the MCP server from the built wheel
+        run: |
+          uv build --wheel --out-dir dist
+          python3 scripts/check_mcp_server.py uvx --from "$(ls "$PWD"/dist/*.whl)[mcp]" vacant mcp
+        working-directory: python
+
   javascript:
     runs-on: ubuntu-latest
     steps:

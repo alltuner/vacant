@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11"
 
 [[package]]
@@ -783,7 +783,7 @@ wheels = [
 
 [[package]]
 name = "vacant"
-version = "0.4.6"
+version = "0.4.23"
 source = { editable = "." }
 
 [package.optional-dependencies]
@@ -799,12 +799,12 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "mcp", marker = "extra == 'mcp'", specifier = ">=1.27" }]
+requires-dist = [{ name = "mcp", marker = "extra == 'mcp'", specifier = ">=1.27,<2" }]
 provides-extras = ["mcp"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "mcp", specifier = ">=1.27" },
+    { name = "mcp", specifier = ">=1.27,<2" },
     { name = "pytest", specifier = ">=9.0" },
     { name = "ruff", specifier = ">=0.14" },
 ]
