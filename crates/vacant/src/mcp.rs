@@ -25,10 +25,12 @@ struct Engine {
 
 #[derive(Deserialize, JsonSchema)]
 struct CheckDomainsArgs {
-    /// Domain names to check. Blank entries and ones starting with '#' are skipped.
+    /// Full domain names with their TLD, such as example.com. At most 500 per call.
+    /// URLs are reduced to their host, and subdomains such as www.example.com are
+    /// invalid. Blank entries and entries that start with '#' are skipped.
     domains: Vec<String>,
-    /// Confirm undelegated names against the registry (RDAP) so they resolve to
-    /// 'available' or 'registered' rather than 'unconfirmed'.
+    /// Confirm undelegated names against the registry (RDAP), so they resolve to
+    /// 'available' or 'registered' instead of 'unconfirmed'.
     #[serde(default)]
     verify: bool,
 }
@@ -66,7 +68,7 @@ impl VacantServer {
 
     /// Check domain availability across any TLD via authoritative DNS.
     ///
-    /// Pass one name or many; returns one {domain, status} per input, in order.
+    /// Pass one name or many; returns one {domain, status} per name, in order.
     /// status is one of: registered, available, unconfirmed, reserved, invalid, unknown.
     ///
     /// 'available' only ever appears when verify=true, which confirms undelegated
@@ -78,19 +80,24 @@ impl VacantServer {
     async fn check_domains(
         &self,
         Parameters(args): Parameters<CheckDomainsArgs>,
-    ) -> Json<CheckDomainsResult> {
+    ) -> Result<Json<CheckDomainsResult>, String> {
+        let cleaned: Vec<String> = args
+            .domains
+            .iter()
+            .map(|d| d.trim())
+            .filter(|d| !d.is_empty() && !d.starts_with('#'))
+            .map(str::to_string)
+            .collect();
+        if cleaned.len() > MAX_DOMAINS {
+            return Err(format!(
+                "got {} names, but a call takes at most {MAX_DOMAINS}. Split the list into several calls.",
+                cleaned.len()
+            ));
+        }
         let engine = self.engine.clone();
         // check_many drives its own runtime via block_on; keep it off the async
         // worker threads by running it on the blocking pool.
         let result = tokio::task::spawn_blocking(move || {
-            let cleaned: Vec<String> = args
-                .domains
-                .iter()
-                .map(|d| d.trim())
-                .filter(|d| !d.is_empty() && !d.starts_with('#'))
-                .take(MAX_DOMAINS)
-                .map(str::to_string)
-                .collect();
             let results = check_many(
                 &engine.rules,
                 &engine.dns,
@@ -114,7 +121,7 @@ impl VacantServer {
         })
         .await
         .unwrap_or_default();
-        Json(CheckDomainsResult { result })
+        Ok(Json(CheckDomainsResult { result }))
     }
 }
 

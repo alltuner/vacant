@@ -83,3 +83,33 @@ fn skips_blank_and_comment_entries() {
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0]["domain"], "google.com");
 }
+
+#[test]
+fn rejects_more_than_500_names() {
+    let call = |id: i64, count: usize| {
+        let mut domains = vec!["not a domain"; count];
+        domains.push("# a comment");
+        serde_json::json!({
+            "jsonrpc": "2.0", "id": id, "method": "tools/call",
+            "params": {"name": "check_domains", "arguments": {"domains": domains}}
+        })
+        .to_string()
+    };
+    let responses = run_session(&[
+        r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"0"}}}"#,
+        r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#,
+        &call(2, 500),
+        &call(3, 501),
+    ]);
+
+    let at_limit = &response(&responses, 2)["result"]["structuredContent"]["result"];
+    assert_eq!(at_limit.as_array().expect("result is an array").len(), 500);
+
+    let over_limit = &response(&responses, 3)["result"];
+    assert_eq!(over_limit["isError"], true);
+    let text = over_limit["content"][0]["text"].as_str().unwrap();
+    assert!(
+        text.contains("got 501 names") && text.contains("at most 500"),
+        "{text}"
+    );
+}

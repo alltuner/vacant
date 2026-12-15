@@ -106,3 +106,17 @@ def test_concurrent_first_calls_do_not_deadlock():
         """
     )
     subprocess.run([sys.executable, "-c", script], check=True, timeout=60)
+
+
+def test_check_domains_rejects_more_than_500_names():
+    at_limit = ["not a domain"] * 500 + ["# a comment"]
+    assert len(check_domains(at_limit)) == 500
+    with pytest.raises(ToolError, match="got 501 names.*at most 500"):
+        anyio.run(server.call_tool, "check_domains", {"domains": [*at_limit, "not a domain"]})
+
+
+def test_check_domains_describes_its_parameters():
+    (tool,) = anyio.run(server.list_tools)
+    properties = tool.input_schema["properties"]
+    assert "500" in properties["domains"]["description"]
+    assert "registry" in properties["verify"]["description"]
