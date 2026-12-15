@@ -207,7 +207,7 @@ jobs:
           FORMULA_CONTENT=$(cat <<RUBY
           class Vacant < Formula
             desc "Fast domain availability checker via authoritative DNS"
-            homepage "https://github.com/alltuner/vacant"
+            homepage "https://vacant-cli.alltuner.com/"
             version "${VERSION}"
             license "MIT"
 

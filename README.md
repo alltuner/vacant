@@ -24,9 +24,11 @@ vacant --verify example.com ab.eu
 ## Learn more
 
 - [vacant-cli.alltuner.com](https://vacant-cli.alltuner.com/): the project site.
+- [Vacant](https://vacant.alltuner.com/): check names in the browser, with nothing to install.
 - [Getting started](https://vacant-cli.alltuner.com/docs/getting-started/): install it and check your first names.
 - [Check many domains](https://vacant-cli.alltuner.com/docs/guides/checking-many-domains/): lists, filters, output formats and the cache.
 - [Use vacant with coding agents](https://vacant-cli.alltuner.com/docs/guides/mcp-server/): the MCP server.
+- [vacant on Glama](https://glama.ai/mcp/servers/alltuner/vacant): browse the MCP server's tools.
 - [CLI reference](https://vacant-cli.alltuner.com/docs/reference/cli/): every option and exit code.
 - [Python API](https://vacant-cli.alltuner.com/docs/reference/python-api/) and [JavaScript API](https://vacant-cli.alltuner.com/docs/reference/js-api/).
 - [Changelog](https://vacant-cli.alltuner.com/docs/changelog/)

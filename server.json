@@ -2,6 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.alltuner/vacant",
   "description": "Fast domain availability checker. Asks authoritative TLD nameservers directly instead of WHOIS.",
+  "websiteUrl": "https://vacant-cli.alltuner.com/",
   "repository": {
     "url": "https://github.com/alltuner/vacant",
     "source": "github"
