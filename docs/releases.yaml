@@ -1,6 +1,9 @@
 # ABOUTME: Short texts that open a version on the changelog page, written by hand for the releases that need one.
 # ABOUTME: The key is the version without "v". The build fails if the changelog has no such version.
 
+"0.4.24": |
+  The Python MCP server starts again on new installs. If `uvx --from 'vacant[mcp]' vacant mcp` told you that the `mcp` extra was missing, update and try again.
+
 "0.4.15": |
   vacant can now check names under internationalised TLDs such as `.москва`, and confirm names in more zones, `.de` included.
 
