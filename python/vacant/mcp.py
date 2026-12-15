@@ -3,14 +3,16 @@
 Run it with `vacant mcp` (needs the `mcp` extra: `uvx --from 'vacant[mcp]' vacant mcp`).
 """
 
-from mcp.server.fastmcp import FastMCP
+from importlib.metadata import version
+
+from mcp.server.mcpserver import MCPServer
 from pydantic import BaseModel
 
 from vacant import check_many
 
 _MAX_DOMAINS = 500
 
-server = FastMCP("vacant")
+server = MCPServer("vacant", version=version("vacant"))
 
 
 class DomainStatus(BaseModel):
