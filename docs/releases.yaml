@@ -1,6 +1,9 @@
 # ABOUTME: Short texts that open a version on the changelog page, written by hand for the releases that need one.
 # ABOUTME: The key is the version without "v". The build fails if the changelog has no such version.
 
+"0.4.25": |
+  A subdomain such as `www.example.com` now gives the result for `example.com`. The Python library no longer hangs when a program makes its first two `check_many` calls at the same time. The MCP tool now returns an error above 500 names, instead of dropping the rest.
+
 "0.4.24": |
   The Python MCP server starts again on new installs. If `uvx --from 'vacant[mcp]' vacant mcp` told you that the `mcp` extra was missing, update and try again.
 
