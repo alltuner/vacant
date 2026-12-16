@@ -8,6 +8,7 @@ from typing import Annotated
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
 
 from vacant import check_many
@@ -22,7 +23,7 @@ class DomainStatus(BaseModel):
     status: str
 
 
-@server.tool()
+@server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True))
 def check_domains(
     domains: Annotated[
         list[str],

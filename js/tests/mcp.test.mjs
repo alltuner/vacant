@@ -52,6 +52,10 @@ test('lists and calls check_domains', async () => {
 
   assert.equal(byId(responses, 1).result.serverInfo.name, 'vacant')
   assert.equal(byId(responses, 2).result.tools[0].name, 'check_domains')
+  assert.deepEqual(byId(responses, 2).result.tools[0].annotations, {
+    readOnlyHint: true,
+    openWorldHint: true,
+  })
 
   const entries = byId(responses, 3).result.structuredContent.result
   assert.equal(entries.length, 2)

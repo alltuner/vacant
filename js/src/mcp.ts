@@ -39,6 +39,7 @@ function registerCheckDomains(server: McpServer, zod: typeof z): void {
       // MCP requires structured output to have an object root, so the per-input
       // list is nested under `result` — matching the Python and Rust servers.
       outputSchema: { result: zod.array(domainStatus) },
+      annotations: { readOnlyHint: true, openWorldHint: true },
     },
     ({ domains, verify }) => {
       const cleaned = domains

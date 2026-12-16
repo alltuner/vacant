@@ -120,3 +120,12 @@ def test_check_domains_describes_its_parameters():
     properties = tool.input_schema["properties"]
     assert "500" in properties["domains"]["description"]
     assert "registry" in properties["verify"]["description"]
+
+
+def test_check_domains_is_marked_read_only():
+    (tool,) = anyio.run(server.list_tools)
+    assert tool.annotations is not None
+    assert tool.annotations.model_dump(by_alias=True, exclude_none=True) == {
+        "readOnlyHint": True,
+        "openWorldHint": True,
+    }

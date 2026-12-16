@@ -56,6 +56,10 @@ fn lists_and_calls_check_domains() {
 
     let tools = &response(&responses, 2)["result"]["tools"];
     assert_eq!(tools[0]["name"], "check_domains");
+    assert_eq!(
+        tools[0]["annotations"],
+        serde_json::json!({"readOnlyHint": true, "openWorldHint": true})
+    );
 
     let result = &response(&responses, 3)["result"]["structuredContent"]["result"];
     let entries = result.as_array().expect("result is an array");

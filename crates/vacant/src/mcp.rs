@@ -77,7 +77,7 @@ impl VacantServer {
     /// reports 'unconfirmed' (probably free, but a held or expired domain looks the
     /// same to DNS). Set verify=true when the user asks whether a specific name is
     /// free; leave it false to cheaply screen a large list down to candidates.
-    #[tool]
+    #[tool(annotations(read_only_hint = true, open_world_hint = true))]
     async fn check_domains(
         &self,
         Parameters(args): Parameters<CheckDomainsArgs>,
