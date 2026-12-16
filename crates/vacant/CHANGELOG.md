@@ -2,6 +2,13 @@
 
 This is the changelog of the command and the Rust crate. The packages release together with it: see the [Python package changelog](https://github.com/alltuner/vacant/blob/main/python/CHANGELOG.md) and the [npm package changelog](https://github.com/alltuner/vacant/blob/main/js/CHANGELOG.md).
 
+## [0.4.27](https://github.com/alltuner/vacant/compare/vacant-v0.4.25...vacant-v0.4.27) (2026-12-16)
+
+
+### Build System
+
+* **deps:** require rmcp 3.15 in the Rust crate ([#272](https://github.com/alltuner/vacant/issues/272)) ([a435c3d](https://github.com/alltuner/vacant/commit/a435c3d5b5808c421cc919e8c8aa6b27822b8488))
+
 ## [0.4.25](https://github.com/alltuner/vacant/compare/vacant-v0.4.24...vacant-v0.4.25) (2026-12-15)
 
 
