@@ -2,6 +2,13 @@
 
 This is the changelog of the command and the Rust crate. The packages release together with it: see the [Python package changelog](https://github.com/alltuner/vacant/blob/main/python/CHANGELOG.md) and the [npm package changelog](https://github.com/alltuner/vacant/blob/main/js/CHANGELOG.md).
 
+## [0.4.28](https://github.com/alltuner/vacant/compare/vacant-v0.4.27...vacant-v0.4.28) (2026-12-16)
+
+
+### Features
+
+* **mcp:** mark check_domains as read-only for MCP clients ([#274](https://github.com/alltuner/vacant/issues/274)) ([5969d6c](https://github.com/alltuner/vacant/commit/5969d6cf616ddec3797186875bf874c638478c26))
+
 ## [0.4.27](https://github.com/alltuner/vacant/compare/vacant-v0.4.25...vacant-v0.4.27) (2026-12-16)
 
 
