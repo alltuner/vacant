@@ -35,6 +35,6 @@ The server skips the entries that you pass blank or with a `#`, so they do not a
 
 ## Behavior
 
-- The tool is read-only. It sends DNS queries and, with `verify`, RDAP requests. It changes nothing.
+- The tool is read-only. It sends DNS queries and, with `verify`, RDAP requests. It changes nothing. Its annotations say so: `readOnlyHint` and `openWorldHint` are `true`, so a client can decide when to ask for confirmation.
 - The server does not use the on-disk cache. Every call asks again.
 - The server checks 64 names at a time and waits 4 seconds for each query.
