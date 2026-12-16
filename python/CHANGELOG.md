@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.27](https://github.com/alltuner/vacant/compare/vacant-py-v0.4.25...vacant-py-v0.4.27) (2026-12-16)
+
+
+### Miscellaneous Chores
+
+* **vacant-py:** Synchronize vacant versions
+
 ## [0.4.25](https://github.com/alltuner/vacant/compare/vacant-py-v0.4.24...vacant-py-v0.4.25) (2026-12-15)
 
 
