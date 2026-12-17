@@ -2,9 +2,8 @@
 # ABOUTME: Pure functions only; no network.
 from __future__ import annotations
 
-import pytest
-
 import psl
+import pytest
 
 ROOT = """# Version 2026121700, Last Updated Thu Dec 17 07:07:01 2026 UTC
 COM

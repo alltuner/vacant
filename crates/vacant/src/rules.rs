@@ -236,7 +236,7 @@ impl RuleSet {
                 let tld = cleaned.rsplit('.').next().unwrap_or("");
                 return PreCheck::Verdict {
                     status: Status::Invalid,
-                    detail: format!("unknown TLD '.{tld}' (not in the public suffix list)"),
+                    detail: format!("unknown TLD '.{tld}' (no registry zone for it in the rules)"),
                     zone: tld.to_string(),
                     registered: cleaned,
                 };

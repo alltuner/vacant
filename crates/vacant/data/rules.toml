@@ -13,7 +13,7 @@ psl_imported_at = "2026-12-17T13:44:37Z"
 root_version = "2026121700"
 # Refreshed by `uv run ingest/rdap.py` (in CI weekly).
 rdap_publication = "2026-12-02T20:00:03Z"
-rdap_imported_at = "2026-12-15T00:03:50Z"
+rdap_imported_at = "2026-12-17T13:48:05Z"
 rdap_probed_at = "2026-12-15T00:03:50Z"
 forbidden_nominet_count = 64
 forbidden_nominet_hash = "aa793b4828af623c"
@@ -17348,15 +17348,22 @@ rdap = "https://tld-rdap.verisign.com/web/v1"
 [zone."org.np"]
 
 [zone."ac.pg"]
+rdap = "https://rdap.nic.pg"
 
 [zone."com.pg"]
+rdap = "https://rdap.nic.pg"
 
 [zone."edu.pg"]
+rdap = "https://rdap.nic.pg"
 
 [zone."gov.pg"]
+rdap = "https://rdap.nic.pg"
 
 [zone."mil.pg"]
+rdap = "https://rdap.nic.pg"
 
 [zone."net.pg"]
+rdap = "https://rdap.nic.pg"
 
 [zone."org.pg"]
+rdap = "https://rdap.nic.pg"
