@@ -368,6 +368,54 @@ fn rdap_host(base_url: &str) -> Option<String> {
     stripped.split('/').next().map(|s| s.to_ascii_lowercase())
 }
 
+/// Parse `name` as fully qualified, so the resolver never retries it under the
+/// host's search domains.
+fn absolute_name(name: &str) -> Result<Name, ProtoError> {
+    let mut name = Name::from_str(name)?;
+    name.set_fqdn(true);
+    Ok(name)
+}
+
+/// The zone whose nameservers serve `zone`, and those nameservers. Many
+/// second-level suffixes (com.jm, qc.ca) have no NS records of their own: the
+/// names under them are delegated by the parent zone's servers. So when the
+/// zone has no NS (NODATA or NXDOMAIN), walk up one label at a time to the
+/// nearest ancestor that has them, stopping at the TLD. Any other lookup error
+/// (timeout, SERVFAIL, transport) ends the walk.
+async fn serving_nameservers(
+    resolver: &TokioResolver,
+    zone: &Name,
+) -> Result<(Name, Vec<Name>), String> {
+    let mut current = zone.clone();
+    loop {
+        match resolver.lookup(current.clone(), RecordType::NS).await {
+            Ok(lookup) => {
+                let nameservers: Vec<Name> = lookup
+                    .answers()
+                    .iter()
+                    .filter_map(|record| match &record.data {
+                        RData::NS(ns) => Some(ns.0.clone()),
+                        _ => None,
+                    })
+                    .collect();
+                if !nameservers.is_empty() {
+                    return Ok((current, nameservers));
+                }
+            }
+            Err(e) if e.is_no_records_found() => {}
+            Err(e) => return Err(format!("zone NS lookup failed: {e}")),
+        }
+        if current.num_labels() <= 1 {
+            return Err(format!("zone {} has no NS", display_name(zone)));
+        }
+        current = current.base_name();
+    }
+}
+
+fn display_name(name: &Name) -> String {
+    name.to_utf8().trim_end_matches('.').to_string()
+}
+
 async fn check_authoritative_async(
     resolver: &TokioResolver,
     health: &HostHealth,
@@ -375,7 +423,7 @@ async fn check_authoritative_async(
     registered: &str,
     timeout: Duration,
 ) -> DnsVerdict {
-    let zone_name = match Name::from_str(zone) {
+    let zone_name = match absolute_name(zone) {
         Ok(n) => n,
         Err(e) => {
             return DnsVerdict::Failure {
@@ -383,38 +431,38 @@ async fn check_authoritative_async(
             }
         }
     };
-    let all_nameservers: Vec<String> = match resolver.lookup(zone_name, RecordType::NS).await {
-        Ok(lookup) => lookup
-            .answers()
-            .iter()
-            .filter_map(|record| match &record.data {
-                RData::NS(ns) => Some(ns.0.to_utf8().trim_end_matches('.').to_string()),
-                _ => None,
-            })
-            .collect(),
-        Err(e) => {
-            return DnsVerdict::Failure {
-                detail: format!("zone NS lookup failed: {e}"),
-            }
-        }
+    let (serving_zone, all_nameservers) = match serving_nameservers(resolver, &zone_name).await {
+        Ok(found) => found,
+        Err(detail) => return DnsVerdict::Failure { detail },
     };
-    if all_nameservers.is_empty() {
-        return DnsVerdict::Failure {
-            detail: format!("zone {zone} has no NS"),
-        };
-    }
+    // Name the zone whose servers answered only when it isn't the zone itself.
+    let note = if serving_zone == zone_name {
+        String::new()
+    } else {
+        format!(
+            " ({zone} has no NS; asked zone {})",
+            display_name(&serving_zone)
+        )
+    };
 
-    let healthy: Vec<String> = all_nameservers
+    let healthy: Vec<(Name, String)> = all_nameservers
         .into_iter()
-        .filter(|ns| health.is_healthy(ns))
+        .map(|ns| {
+            let text = display_name(&ns);
+            (ns, text)
+        })
+        .filter(|(_, ns)| health.is_healthy(ns))
         .collect();
     if healthy.is_empty() {
         return DnsVerdict::Failure {
-            detail: format!("all {zone} nameservers in cooldown"),
+            detail: format!(
+                "all {} nameservers in cooldown",
+                display_name(&serving_zone)
+            ),
         };
     }
 
-    let registered_name = match Name::from_str(registered) {
+    let registered_name = match absolute_name(registered) {
         Ok(n) => n,
         Err(e) => {
             return DnsVerdict::Failure {
@@ -424,8 +472,8 @@ async fn check_authoritative_async(
     };
 
     let mut last_error: Option<String> = None;
-    for ns in healthy {
-        let ip = match resolver.lookup_ip(&ns).await {
+    for (ns_name, ns) in healthy {
+        let ip = match resolver.lookup_ip(ns_name).await {
             Ok(addrs) => match addrs
                 .iter()
                 .find(|ip| ip.is_ipv4())
@@ -446,7 +494,7 @@ async fn check_authoritative_async(
         };
         match query_authoritative_async(&registered_name, ip, timeout).await {
             Ok(response) => {
-                if let Some(verdict) = classify(&response, &ns) {
+                if let Some(verdict) = classify(&response, &registered_name, &ns, &note) {
                     return verdict;
                 }
                 last_error = Some(format!("unexpected rcode via {ns}"));
@@ -495,24 +543,26 @@ async fn query_authoritative_async(
     Message::from_vec(&buf[..n]).map_err(|e| e.to_string())
 }
 
-fn classify(response: &Message, ns: &str) -> Option<DnsVerdict> {
+/// Read the answer to an NS query for `name`. Only NS records owned by `name`
+/// itself are a delegation: a referral to a cut above it says nothing about it.
+fn classify(response: &Message, name: &Name, ns: &str, note: &str) -> Option<DnsVerdict> {
     match response.metadata.response_code {
         ResponseCode::NXDomain => Some(DnsVerdict::Available {
-            detail: format!("NXDOMAIN via {ns}"),
+            detail: format!("NXDOMAIN via {ns}{note}"),
         }),
         ResponseCode::NoError => {
-            let has_ns = response
+            let delegated = response
                 .answers
                 .iter()
                 .chain(response.authorities.iter())
-                .any(|r| r.record_type() == RecordType::NS);
-            if has_ns {
+                .any(|r| r.record_type() == RecordType::NS && r.name == *name);
+            if delegated {
                 Some(DnsVerdict::Registered {
-                    detail: format!("delegation via {ns}"),
+                    detail: format!("delegation via {ns}{note}"),
                 })
             } else {
                 Some(DnsVerdict::Nodata {
-                    detail: format!("NODATA via {ns}"),
+                    detail: format!("NODATA via {ns}{note}"),
                 })
             }
         }
@@ -523,6 +573,8 @@ fn classify(response: &Message, ns: &str) -> Option<DnsVerdict> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use hickory_proto::rr::rdata::NS;
+    use hickory_proto::rr::Record;
 
     fn available() -> DnsVerdict {
         DnsVerdict::Available {
@@ -642,6 +694,59 @@ mod tests {
         );
         assert_eq!(v.kind, "unconfirmed");
         assert!(v.detail.contains("RDAP 429"));
+    }
+
+    fn ns_response(owner: &str) -> Message {
+        let mut msg = Message::new(1, MessageType::Response, OpCode::Query);
+        let target = absolute_name("ns1.example.net").expect("name");
+        msg.add_authority(Record::from_rdata(
+            absolute_name(owner).expect("owner"),
+            3600,
+            RData::NS(NS(target)),
+        ));
+        msg
+    }
+
+    #[test]
+    fn names_are_absolute() {
+        for name in ["com.jm", "google.com.jm", "ns.jm."] {
+            assert!(absolute_name(name).expect("parses").is_fqdn(), "{name}");
+        }
+    }
+
+    #[test]
+    fn referral_for_the_name_is_a_delegation() {
+        let name = absolute_name("comune.fi.it").expect("name");
+        let verdict = classify(&ns_response("COMUNE.fi.it"), &name, "dns.nic.it", "");
+        assert!(matches!(verdict, Some(DnsVerdict::Registered { .. })));
+    }
+
+    #[test]
+    fn referral_for_a_cut_above_the_name_is_not_a_delegation() {
+        let name = absolute_name("made-up.fi.it").expect("name");
+        let verdict = classify(&ns_response("fi.it"), &name, "dns.nic.it", "");
+        assert!(matches!(verdict, Some(DnsVerdict::Nodata { .. })));
+    }
+
+    #[test]
+    fn unreachable_resolver_does_not_fall_back_to_a_parent_zone() {
+        // 192.0.2.1 (TEST-NET-1) never answers, so the NS lookup times out.
+        let runtime = Runtime::new().expect("runtime");
+        let detail = runtime.block_on(async {
+            let config = ResolverConfig::from_name_servers(vec![
+                hickory_resolver::config::NameServerConfig::udp("192.0.2.1".parse().unwrap()),
+            ]);
+            let mut builder =
+                TokioResolver::builder_with_config(config, TokioRuntimeProvider::default());
+            builder.options_mut().timeout = Duration::from_millis(200);
+            builder.options_mut().attempts = 1;
+            let resolver = builder.build().expect("resolver");
+            let zone = absolute_name("com.jm").expect("zone");
+            serving_nameservers(&resolver, &zone)
+                .await
+                .expect_err("a timeout is not an answer")
+        });
+        assert!(detail.starts_with("zone NS lookup failed"), "{detail}");
     }
 
     #[test]
