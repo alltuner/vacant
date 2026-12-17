@@ -24,7 +24,7 @@ For each input, vacant works in this order:
 
 1. It normalizes the input and checks the rules. A rule can end the check with `invalid` or `reserved`, and it needs no network.
 2. It looks for a fresh result in the cache, when a cache is on.
-3. It asks the authoritative nameservers of the parent zone, without recursion. A delegation means `registered`.
+3. It asks the authoritative nameservers of the parent zone, without recursion. A delegation means `registered`. Some zones, such as `com.jm` and `qc.ca`, have no nameservers of their own. For them vacant asks the nameservers of the nearest zone above that has them (`jm`, `ca`), and the `detail` field names that zone.
 4. With `--verify`, it asks the registry's RDAP endpoint about the names without delegation.
 
 The `detail` field of a result says how vacant decided, for example `delegation via a.gtld-servers.net` or `NXDOMAIN via a.gtld-servers.net; RDAP 404 via https://rdap.verisign.com/com/v1`.
