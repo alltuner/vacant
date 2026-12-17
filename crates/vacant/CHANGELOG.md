@@ -2,6 +2,14 @@
 
 This is the changelog of the command and the Rust crate. The packages release together with it: see the [Python package changelog](https://github.com/alltuner/vacant/blob/main/python/CHANGELOG.md) and the [npm package changelog](https://github.com/alltuner/vacant/blob/main/js/CHANGELOG.md).
 
+## [0.4.29](https://github.com/alltuner/vacant/compare/vacant-v0.4.28...vacant-v0.4.29) (2026-12-17)
+
+
+### Bug Fixes
+
+* ask the parent zone's nameservers when a zone has no NS records ([#280](https://github.com/alltuner/vacant/issues/280)) ([f16b8b3](https://github.com/alltuner/vacant/commit/f16b8b3a2a10c5fe20f7874573333f003d4831dd))
+* keep rules zones to the IANA root and cover the wildcard ccTLDs ([#277](https://github.com/alltuner/vacant/issues/277)) ([87a7e0b](https://github.com/alltuner/vacant/commit/87a7e0b2d03ce4e507cf8a59ba350c7ddaf95300))
+
 ## [0.4.28](https://github.com/alltuner/vacant/compare/vacant-v0.4.27...vacant-v0.4.28) (2026-12-16)
 
 
