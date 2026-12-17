@@ -5,13 +5,15 @@
 # versions last applied so subsequent runs can skip when nothing changed.
 
 [meta]
-# Refreshed by `uv run ingest/psl.py` (in CI weekly).
-psl_version = "2026-12-13_18-26-49_UTC"
-psl_commit = "52389f110536e0a394bb64e93ed532183506f2da"
-psl_imported_at = "2026-12-15T00:03:23Z"
+# Refreshed by `uv run ingest/psl.py` (in CI weekly). Zones whose TLD is not
+# in the IANA root zone list (root_version) are dropped.
+psl_version = "2026-12-16_07-47-58_UTC"
+psl_commit = "19e7f321a5e762802c0604e4f0051acbebd04cbe"
+psl_imported_at = "2026-12-17T13:44:37Z"
+root_version = "2026121700"
 # Refreshed by `uv run ingest/rdap.py` (in CI weekly).
 rdap_publication = "2026-12-02T20:00:03Z"
-rdap_imported_at = "2026-12-15T00:03:50Z"
+rdap_imported_at = "2026-12-17T13:48:05Z"
 rdap_probed_at = "2026-12-15T00:03:50Z"
 forbidden_nominet_count = 64
 forbidden_nominet_hash = "aa793b4828af623c"
@@ -10721,8 +10723,6 @@ rdap = "https://rdap.norid.no"
 
 [zone."pro.om"]
 
-[zone.onion]
-
 [zone.pa]
 
 [zone."abo.pa"]
@@ -13683,8 +13683,6 @@ rdap = "https://rdap.bhregistry.bh/rdap"
 
 [zone.xn--mgba3a4f16a]
 
-[zone.xn--mgba3a4fra]
-
 [zone.xn--mgbtx2b]
 
 [zone.xn--mgbayh7gpa]
@@ -13708,15 +13706,11 @@ rdap = "https://rdap.nic.or.kr"
 
 [zone.xn--mix891f]
 
-[zone.xn--mix082f]
-
 [zone.xn--mgbx4cd0ab]
 
 [zone.xn--mgb9awbf]
 
 [zone.xn--mgbai9azgqp6j]
-
-[zone.xn--mgbai9a5eva00b]
 
 [zone.xn--ygbi2ammx]
 
@@ -13740,12 +13734,6 @@ rdap = "https://rdap.nic.or.kr"
 
 [zone.xn--mgberp4a5d4ar]
 
-[zone.xn--mgberp4a5d4a87g]
-
-[zone.xn--mgbqly7c0a67fbc]
-
-[zone.xn--mgbqly7cvafr]
-
 [zone.xn--mgbpl2fh]
 
 [zone.xn--yfro4i67o]
@@ -13755,8 +13743,6 @@ rdap = "https://rdap.zh.sgnic.sg/rdap"
 rdap = "https://rdap.ta.sgnic.sg/rdap"
 
 [zone.xn--ogbpf8fl]
-
-[zone.xn--mgbtf8fl]
 
 [zone.xn--o3cw4h]
 rdap = "https://rdap.thains.co.th"
@@ -13786,11 +13772,7 @@ rdap = "https://ccrdap.twnic.tw/taiwan"
 
 [zone.xn--kprw13d]
 
-[zone.xn--nnx388a]
-
 [zone.xn--j1amh]
-
-[zone.xn--mgb2ddes]
 
 [zone.xxx]
 rdap = "https://rdap.nic.xxx"
@@ -15160,9 +15142,6 @@ rdap = "https://rdap.identitydigital.services/rdap"
 [zone.help]
 rdap = "https://rdap.centralnic.com/help"
 
-[zone.helsinki]
-rdap = "https://rdap.identitydigital.services/rdap"
-
 [zone.here]
 rdap = "https://pubapi.registry.google/rdap"
 
@@ -15222,8 +15201,6 @@ rdap = "https://rdap.centralnic.com/hosting"
 
 [zone.hot]
 rdap = "https://rdap.nominet.uk/hot"
-
-[zone.hotel]
 
 [zone.hotels]
 rdap = "https://rdap.nic.hotels"
@@ -15382,9 +15359,6 @@ rdap = "https://rdap.nic.jpmorgan"
 rdap = "https://rdap.nic.jprs/rdap"
 
 [zone.juegos]
-rdap = "https://rdap.identitydigital.services/rdap"
-
-[zone.juniper]
 rdap = "https://rdap.identitydigital.services/rdap"
 
 [zone.kaufen]
@@ -16890,9 +16864,6 @@ rdap = "https://rdap.nominet.uk/xbox"
 [zone.xerox]
 rdap = "https://rdap.nic.xerox"
 
-[zone.xihuan]
-rdap = "https://rdap.teleinfo.cn"
-
 [zone.xin]
 rdap = "https://rdap.identitydigital.services/rdap"
 
@@ -17291,3 +17262,108 @@ rdap = "https://tld-rdap.verisign.com/web/v1"
 [zone."ap.vn"]
 
 [zone."on.vn"]
+
+[zone."biz.ck"]
+
+[zone."co.ck"]
+
+[zone."edu.ck"]
+
+[zone."gen.ck"]
+
+[zone."gov.ck"]
+
+[zone."net.ck"]
+
+[zone."org.ck"]
+
+[zone."com.er"]
+
+[zone."edu.er"]
+
+[zone."gov.er"]
+
+[zone."ind.er"]
+
+[zone."mil.er"]
+
+[zone."net.er"]
+
+[zone."org.er"]
+
+[zone."ac.fk"]
+
+[zone."co.fk"]
+
+[zone."gov.fk"]
+
+[zone."net.fk"]
+
+[zone."org.fk"]
+
+[zone."com.jm"]
+
+[zone."edu.jm"]
+
+[zone."gov.jm"]
+
+[zone."mil.jm"]
+
+[zone."net.jm"]
+
+[zone."org.jm"]
+
+[zone."biz.mm"]
+
+[zone."com.mm"]
+
+[zone."edu.mm"]
+
+[zone."gov.mm"]
+
+[zone."mil.mm"]
+
+[zone."net.mm"]
+
+[zone."org.mm"]
+
+[zone."per.mm"]
+
+[zone."com.np"]
+
+[zone."coop.np"]
+
+[zone."edu.np"]
+
+[zone."gov.np"]
+
+[zone."info.np"]
+
+[zone."mil.np"]
+
+[zone."name.np"]
+
+[zone."net.np"]
+
+[zone."org.np"]
+
+[zone."ac.pg"]
+rdap = "https://rdap.nic.pg"
+
+[zone."com.pg"]
+rdap = "https://rdap.nic.pg"
+
+[zone."edu.pg"]
+rdap = "https://rdap.nic.pg"
+
+[zone."gov.pg"]
+rdap = "https://rdap.nic.pg"
+
+[zone."mil.pg"]
+rdap = "https://rdap.nic.pg"
+
+[zone."net.pg"]
+rdap = "https://rdap.nic.pg"
+
+[zone."org.pg"]
+rdap = "https://rdap.nic.pg"

@@ -109,3 +109,17 @@ def test_zone_rename_composes_with_rdap():
 def test_format_label_list():
     assert rules_io._format_label_list(["a", "b"]) == '["a", "b"]'
     assert rules_io._format_label_list([]) == "[]"
+
+
+def test_zone_removal_drops_the_whole_block_and_nothing_else():
+    out = rules_io.apply_edits(BASE, remove_zones=["org.uk"])
+    expected = BASE.replace(
+        '[zone."org.uk"]\nrdap = "https://rdap.nominet.uk/uk"\nforbidden_labels = ["old"]\n\n', ""
+    )
+    assert out == expected
+
+
+def test_zone_removal_of_the_last_block_keeps_the_final_newline():
+    out = rules_io.apply_edits(BASE, remove_zones=["bodø.no"])
+    assert out.endswith('[zone."москва"]\nrdap = "https://rdap.example/moscow"\n')
+    assert "bodø.no" not in tomllib.loads(out)["zone"]
