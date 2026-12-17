@@ -1,6 +1,9 @@
 # ABOUTME: Short texts that open a version on the changelog page, written by hand for the releases that need one.
 # ABOUTME: The key is the version without "v". The build fails if the changelog has no such version.
 
+"0.4.29": |
+  vacant now checks names under `.jm`, `.ck`, `.er`, `.fk`, `.mm`, `.np` and `.pg`, and under zones such as `qc.ca` and `fi.it` that have no nameservers of their own, where it used to say `unknown` or `invalid`. 14 TLDs that have left the root zone, such as `.hotel` and `.onion`, are gone: names under them are now `invalid`.
+
 "0.4.28": |
   MCP clients can now see that `check_domains` is read-only, so they can decide when to ask you before they run it.
 
