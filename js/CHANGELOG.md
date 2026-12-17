@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.29](https://github.com/alltuner/vacant/compare/vacant-js-v0.4.28...vacant-js-v0.4.29) (2026-12-17)
+
+
+### Bug Fixes
+
+* keep rules zones to the IANA root and cover the wildcard ccTLDs ([#277](https://github.com/alltuner/vacant/issues/277)) ([87a7e0b](https://github.com/alltuner/vacant/commit/87a7e0b2d03ce4e507cf8a59ba350c7ddaf95300))
+
 ## [0.4.28](https://github.com/alltuner/vacant/compare/vacant-js-v0.4.27...vacant-js-v0.4.28) (2026-12-16)
 
 
