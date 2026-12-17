@@ -83,7 +83,7 @@ faq:
   - q: Why does a free name say unconfirmed?
     a: DNS gives the same answer for a free name and for one that is on hold or in deletion. Run with `--verify` to ask the registry.
   - q: Which TLDs does it know?
-    a: The ICANN section of the Public Suffix List, with the registry endpoints from the IANA RDAP bootstrap. A TLD that is not in that data is `invalid`. A weekly job refreshes the data.
+    a: The ICANN section of the Public Suffix List, limited to the TLDs in the IANA root zone, with the registry endpoints from the IANA RDAP bootstrap. A TLD that is not in that data is `invalid`. A weekly job refreshes the data.
   - q: Is there a hosted version?
     a: Yes. Vacant at vacant.alltuner.com is a web app for checking one name or many, built on these packages.
 ---

@@ -18,7 +18,7 @@ The following files are **build-time mirrors** of `rules/rules.toml`. Do not edi
 
 ## Refreshing
 
-The weekly `refresh-rules` workflow runs `ingest/psl.py` and `ingest/rdap.py`, both of which write to `rules/rules.toml`. The workflow then runs `just sync-rules` and opens a PR containing the canonical file plus all mirrors.
+The weekly `refresh-rules` workflow runs `ingest/psl.py` and `ingest/rdap.py`, both of which write to `rules/rules.toml`. `ingest/psl.py` keeps the zones to the TLDs in the IANA root zone list: it adds no suffix under another TLD and removes every zone whose TLD has left the root. For a ccTLD that the PSL lists only as a wildcard (`*.jm`), it adds the second-level zones listed in its `SECOND_LEVELS` map. The workflow then runs `just sync-rules` and opens a PR containing the canonical file plus all mirrors.
 
 To refresh locally:
 

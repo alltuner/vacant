@@ -45,6 +45,7 @@ def apply_edits(
     zone_forbidden: dict[str, list[str]] | None = None,
     zone_renames: dict[str, str] | None = None,
     new_zones: list[str] | None = None,
+    remove_zones: list[str] | None = None,
 ) -> str:
     """Return `text` with the requested edits applied, touching only changed lines.
 
@@ -56,6 +57,7 @@ def apply_edits(
     - `zone_renames`: rewrite each zone's header to the new name, keeping the
       block's contents and position. Other edits key off the old name.
     - `new_zones`: append these as empty `[zone.<name>]` blocks at the end.
+    - `remove_zones`: drop each zone's block, from its header up to the next header.
 
     Passing no edits returns the input unchanged byte-for-byte.
     """
@@ -64,11 +66,13 @@ def apply_edits(
     zone_forbidden = dict(zone_forbidden or {})
     zone_renames = dict(zone_renames or {})
     new_zones = list(new_zones or [])
+    remove_zones = set(remove_zones or [])
 
     out: list[str] = []
     in_meta = False
     drop_rdap = False  # inside a zone we're rewriting: drop its existing rdap line
     drop_forbidden = False  # likewise for its existing forbidden_labels line
+    drop_block = False  # inside a zone we're removing: drop every line until the next header
     meta_remaining = dict(meta)  # keys not found in [meta] get appended on the way out
     last_meta_idx: int | None = None  # index in `out` just after the last [meta] key
 
@@ -92,6 +96,9 @@ def apply_edits(
             name = None
             if match:
                 name = match.group(1) if match.group(1) is not None else match.group(2)
+            drop_block = name in remove_zones
+            if drop_block:
+                continue
             out.append(zone_header(zone_renames[name]) if name in zone_renames else line)
             if match:
                 if name in zone_rdap:
@@ -100,6 +107,9 @@ def apply_edits(
                 if name in zone_forbidden:
                     out.append(f"forbidden_labels = {_format_label_list(zone_forbidden[name])}")
                     drop_forbidden = True
+            continue
+
+        if drop_block:
             continue
 
         if in_meta:

@@ -13,7 +13,7 @@ Every result has one of six statuses. The values are the same in the command, th
 | `available` | The name has no delegation, and the registry's RDAP endpoint answered 404. It appears only with `--verify`. |
 | `unconfirmed` | The name has no delegation (NXDOMAIN or NODATA), but vacant did not confirm it with the registry. It is probably free. |
 | `reserved` | The registry's rules do not allow the name, for example `ab.eu`, because `.eu` needs 3 characters or more. |
-| `invalid` | The input is not a registrable name: it is empty, has no TLD, uses a TLD that is not in the Public Suffix List, or is itself a registry suffix, as `co.uk` is. |
+| `invalid` | The input is not a registrable name: it is empty, has no TLD, uses a TLD that is not in the Public Suffix List or the IANA root zone, or is itself a registry suffix, as `co.uk` is. |
 | `unknown` | The check failed, because of a transport error or an ambiguous registry answer. |
 
 With `--verify`, an `unconfirmed` name changes in this way: an RDAP 404 makes it `available`, an RDAP 200 makes it `registered` (for example, a domain on hold), and an inconclusive answer leaves it `unconfirmed`. A zone with no RDAP endpoint stays `unconfirmed`.
@@ -35,6 +35,6 @@ The `detail` field of a result says how vacant decided, for example `delegation 
 
 ## Rules data
 
-The rules come from the ICANN section of the [Public Suffix List](https://publicsuffix.org/), the IANA RDAP bootstrap and a few hand-made per-zone limits. The data ships inside each package. A weekly job refreshes it, so a new release carries newer rules.
+The rules come from the ICANN section of the [Public Suffix List](https://publicsuffix.org/), limited to the TLDs in the [IANA root zone](https://data.iana.org/TLD/tlds-alpha-by-domain.txt), the IANA RDAP bootstrap and a few hand-made per-zone limits. The data ships inside each package. A weekly job refreshes it, so a new release carries newer rules.
 
 The native command can load another rules file with `--rules PATH` or the `VACANT_RULES` environment variable.

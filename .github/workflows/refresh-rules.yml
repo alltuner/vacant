@@ -19,8 +19,10 @@ jobs:
 
       - uses: extractions/setup-just@v4
 
-      - name: Refresh PSL data
-        run: uv run ingest/psl.py
+      # bash with pipefail, so a failing script still fails the step behind tee.
+      - name: Refresh PSL data and the IANA root zone
+        shell: bash
+        run: uv run ingest/psl.py | tee "$RUNNER_TEMP/psl.txt"
 
       - name: Refresh RDAP bootstrap and probe for omitted endpoints
         run: uv run ingest/rdap.py --probe
@@ -30,6 +32,25 @@ jobs:
 
       - name: Mirror canonical rules into every package
         run: just sync-rules
+
+      - name: Write PR body
+        shell: bash
+        run: |
+          {
+            echo 'Weekly refresh of `rules/rules.toml` from upstream sources:'
+            echo '- Public Suffix List ICANN section, kept to the TLDs in the IANA root zone (`ingest/psl.py`)'
+            echo '- IANA RDAP bootstrap, plus probed endpoints for TLDs it omits (`ingest/rdap.py --probe`)'
+            echo '- Registry-policy forbidden labels per registry handler (`ingest/forbidden.py`)'
+            echo
+            echo 'Zones changed by `ingest/psl.py` (`+` added, `-` removed because the TLD left the root zone, `~` encoded to A-labels):'
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/psl.txt"
+            echo '```'
+            echo
+            echo 'The canonical file plus every embedded mirror is included in this PR.'
+            echo 'Bumped automatically by `.github/workflows/refresh-rules.yml`. Merge if CI is green.'
+          } > "$RUNNER_TEMP/pr-body.md"
 
       # Pull requests opened with GITHUB_TOKEN start no workflows. The app token does.
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -47,14 +68,7 @@ jobs:
           branch: refresh-rules
           commit-message: "chore(deps): refresh rules.toml from PSL + RDAP"
           title: "chore(deps): refresh rules.toml from PSL + RDAP"
-          body: |
-            Weekly refresh of `rules/rules.toml` from upstream sources:
-            - Public Suffix List ICANN section (`ingest/psl.py`)
-            - IANA RDAP bootstrap, plus probed endpoints for TLDs it omits (`ingest/rdap.py --probe`)
-            - Registry-policy forbidden labels per registry handler (`ingest/forbidden.py`)
-
-            The canonical file plus every embedded mirror is included in this PR.
-            Bumped automatically by `.github/workflows/refresh-rules.yml`. Merge if CI is green.
+          body-path: ${{ runner.temp }}/pr-body.md
           add-paths: |
             rules/rules.toml
             crates/vacant/data/rules.toml
