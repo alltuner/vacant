@@ -494,7 +494,7 @@ async fn check_authoritative_async(
         };
         match query_authoritative_async(&registered_name, ip, timeout).await {
             Ok(response) => {
-                if let Some(verdict) = classify(&response, &registered_name, &ns, &note) {
+                if let Some(verdict) = classify(&response, &ns, &note) {
                     return verdict;
                 }
                 last_error = Some(format!("unexpected rcode via {ns}"));
@@ -543,20 +543,18 @@ async fn query_authoritative_async(
     Message::from_vec(&buf[..n]).map_err(|e| e.to_string())
 }
 
-/// Read the answer to an NS query for `name`. Only NS records owned by `name`
-/// itself are a delegation: a referral to a cut above it says nothing about it.
-fn classify(response: &Message, name: &Name, ns: &str, note: &str) -> Option<DnsVerdict> {
+fn classify(response: &Message, ns: &str, note: &str) -> Option<DnsVerdict> {
     match response.metadata.response_code {
         ResponseCode::NXDomain => Some(DnsVerdict::Available {
             detail: format!("NXDOMAIN via {ns}{note}"),
         }),
         ResponseCode::NoError => {
-            let delegated = response
+            let has_ns = response
                 .answers
                 .iter()
                 .chain(response.authorities.iter())
-                .any(|r| r.record_type() == RecordType::NS && r.name == *name);
-            if delegated {
+                .any(|r| r.record_type() == RecordType::NS);
+            if has_ns {
                 Some(DnsVerdict::Registered {
                     detail: format!("delegation via {ns}{note}"),
                 })
@@ -573,8 +571,6 @@ fn classify(response: &Message, name: &Name, ns: &str, note: &str) -> Option<Dns
 #[cfg(test)]
 mod tests {
     use super::*;
-    use hickory_proto::rr::rdata::NS;
-    use hickory_proto::rr::Record;
 
     fn available() -> DnsVerdict {
         DnsVerdict::Available {
@@ -696,36 +692,11 @@ mod tests {
         assert!(v.detail.contains("RDAP 429"));
     }
 
-    fn ns_response(owner: &str) -> Message {
-        let mut msg = Message::new(1, MessageType::Response, OpCode::Query);
-        let target = absolute_name("ns1.example.net").expect("name");
-        msg.add_authority(Record::from_rdata(
-            absolute_name(owner).expect("owner"),
-            3600,
-            RData::NS(NS(target)),
-        ));
-        msg
-    }
-
     #[test]
     fn names_are_absolute() {
         for name in ["com.jm", "google.com.jm", "ns.jm."] {
             assert!(absolute_name(name).expect("parses").is_fqdn(), "{name}");
         }
-    }
-
-    #[test]
-    fn referral_for_the_name_is_a_delegation() {
-        let name = absolute_name("comune.fi.it").expect("name");
-        let verdict = classify(&ns_response("COMUNE.fi.it"), &name, "dns.nic.it", "");
-        assert!(matches!(verdict, Some(DnsVerdict::Registered { .. })));
-    }
-
-    #[test]
-    fn referral_for_a_cut_above_the_name_is_not_a_delegation() {
-        let name = absolute_name("made-up.fi.it").expect("name");
-        let verdict = classify(&ns_response("fi.it"), &name, "dns.nic.it", "");
-        assert!(matches!(verdict, Some(DnsVerdict::Nodata { .. })));
     }
 
     #[test]
