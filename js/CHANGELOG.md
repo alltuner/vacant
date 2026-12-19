@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.30](https://github.com/alltuner/vacant/compare/vacant-js-v0.4.29...vacant-js-v0.4.30) (2026-12-19)
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency @modelcontextprotocol/sdk to v1.32.3 ([#283](https://github.com/alltuner/vacant/issues/283)) ([be2f69a](https://github.com/alltuner/vacant/commit/be2f69a220a8c42f87e4a7fc1af83e130d588bce))
+* **deps:** update dependency tsdown to v0.23.11 ([#288](https://github.com/alltuner/vacant/issues/288)) ([36de69c](https://github.com/alltuner/vacant/commit/36de69c168831626caa748721b660ddb40582a46))
+* **deps:** update dependency typescript to v7.1.2 ([#284](https://github.com/alltuner/vacant/issues/284)) ([bfb5486](https://github.com/alltuner/vacant/commit/bfb5486fb0912e5dc604df72cae63a951fec1b37))
+
 ## [0.4.29](https://github.com/alltuner/vacant/compare/vacant-js-v0.4.28...vacant-js-v0.4.29) (2026-12-17)
 
 
