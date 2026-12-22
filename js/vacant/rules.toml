@@ -7,14 +7,14 @@
 [meta]
 # Refreshed by `uv run ingest/psl.py` (in CI weekly). Zones whose TLD is not
 # in the IANA root zone list (root_version) are dropped.
-psl_version = "2026-12-16_07-47-58_UTC"
-psl_commit = "19e7f321a5e762802c0604e4f0051acbebd04cbe"
-psl_imported_at = "2026-12-17T13:44:37Z"
-root_version = "2026121700"
+psl_version = "2026-12-18_13-31-53_UTC"
+psl_commit = "12c041cdee5e0c1f58bbb79e9b5bb8866d556023"
+psl_imported_at = "2026-12-21T13:55:10Z"
+root_version = "2026122100"
 # Refreshed by `uv run ingest/rdap.py` (in CI weekly).
 rdap_publication = "2026-12-02T20:00:03Z"
-rdap_imported_at = "2026-12-17T13:48:05Z"
-rdap_probed_at = "2026-12-15T00:03:50Z"
+rdap_imported_at = "2026-12-21T13:55:42Z"
+rdap_probed_at = "2026-12-21T13:55:42Z"
 forbidden_nominet_count = 64
 forbidden_nominet_hash = "aa793b4828af623c"
 forbidden_nominet_fetched_at = "2026-06-15T09:07:18Z"
@@ -11658,18 +11658,25 @@ rdap = "https://rdap.nic.re"
 [zone."www.ro"]
 
 [zone.rs]
+rdap = "https://rdap.rnids.rs"
 
 [zone."ac.rs"]
+rdap = "https://rdap.rnids.rs"
 
 [zone."co.rs"]
+rdap = "https://rdap.rnids.rs"
 
 [zone."edu.rs"]
+rdap = "https://rdap.rnids.rs"
 
 [zone."gov.rs"]
+rdap = "https://rdap.rnids.rs"
 
 [zone."in.rs"]
+rdap = "https://rdap.rnids.rs"
 
 [zone."org.rs"]
+rdap = "https://rdap.rnids.rs"
 
 [zone.ru]
 
