@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.30](https://github.com/alltuner/vacant/compare/vacant-js-v0.4.29...vacant-js-v0.4.30) (2026-12-24)
+
+
+### Miscellaneous Chores
+
+* **deps:** refresh rules.toml from PSL + RDAP ([#291](https://github.com/alltuner/vacant/issues/291)) ([d2cbbd4](https://github.com/alltuner/vacant/commit/d2cbbd4a1f9cf41eafd9ee65458608695318877f))
+* **deps:** update dependency @modelcontextprotocol/sdk to v1.32.3 ([#283](https://github.com/alltuner/vacant/issues/283)) ([be2f69a](https://github.com/alltuner/vacant/commit/be2f69a220a8c42f87e4a7fc1af83e130d588bce))
+* **deps:** update dependency @napi-rs/cli to v3.13.0 ([#292](https://github.com/alltuner/vacant/issues/292)) ([5ebe943](https://github.com/alltuner/vacant/commit/5ebe9431d1a783c550c13c8665fc0e12730f84b2))
+* **deps:** update dependency tsdown to v0.23.11 ([#288](https://github.com/alltuner/vacant/issues/288)) ([36de69c](https://github.com/alltuner/vacant/commit/36de69c168831626caa748721b660ddb40582a46))
+* **deps:** update dependency tsdown to v0.23.12 ([#296](https://github.com/alltuner/vacant/issues/296)) ([97696a4](https://github.com/alltuner/vacant/commit/97696a47773740175dc79377d9b181e2dbbaecea))
+* **deps:** update dependency typescript to v7.1.2 ([#284](https://github.com/alltuner/vacant/issues/284)) ([bfb5486](https://github.com/alltuner/vacant/commit/bfb5486fb0912e5dc604df72cae63a951fec1b37))
+
 ## [0.4.29](https://github.com/alltuner/vacant/compare/vacant-js-v0.4.28...vacant-js-v0.4.29) (2026-12-17)
 
 
