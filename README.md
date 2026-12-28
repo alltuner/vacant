@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-vacant checks whether a domain name is free. It asks the authoritative nameservers of the TLD directly, so it does not use WHOIS and has no rate limit of its own. DNS alone can't prove that a name is free, so a name without delegation is `unconfirmed`. With `--verify`, vacant also asks the registry (RDAP), and reports `available` when the registry has no record of the name. A rules engine answers the cases that no registry would tell you about: malformed names, unknown TLDs and zone limits such as the 3-character minimum of `.eu`. It is for developers, scripts and agents that need to screen one name or thousands. It ships as a Rust command, a Python package, an npm package and an MCP server, all on the same engine.
+vacant checks whether a domain name is free. It asks the authoritative nameservers of the TLD directly, so it does not use WHOIS and has no rate limit of its own. DNS alone can't prove that a name is free, so a name without delegation is `unconfirmed`. With `--verify` (`verify` in the Python and JavaScript packages), vacant also asks the registry (RDAP), and reports `available` when the registry has no record of the name. A rules engine answers the cases that no registry would tell you about: malformed names, unknown TLDs and zone limits such as the 3-character minimum of `.eu`. It is for developers, scripts and agents that need to screen one name or thousands. It ships as a Rust command, a Python package, an npm package and an MCP server, all on the same engine.
 
 ## Install
 
@@ -24,7 +24,7 @@ vacant --verify example.com ab.eu
 ## Learn more
 
 - [vacant-cli.alltuner.com](https://vacant-cli.alltuner.com/): the project site.
-- [Vacant](https://vacant.alltuner.com/): check names in the browser, with nothing to install.
+- [Vacant](https://vacant.alltuner.com/): check names in the browser, with nothing to install. When a check leaves 25 or fewer names unconfirmed, it asks the registry for them on its own.
 - [Getting started](https://vacant-cli.alltuner.com/docs/getting-started/): install it and check your first names.
 - [Check many domains](https://vacant-cli.alltuner.com/docs/guides/checking-many-domains/): lists, filters, output formats and the cache.
 - [Use vacant with coding agents](https://vacant-cli.alltuner.com/docs/guides/mcp-server/): the MCP server.
