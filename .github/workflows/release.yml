@@ -127,10 +127,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - target: aarch64-apple-darwin
-            os: macos-latest
-          - target: x86_64-apple-darwin
-            os: macos-latest
           - target: aarch64-unknown-linux-gnu
             os: ubuntu-latest
           - target: x86_64-unknown-linux-gnu
@@ -146,6 +142,8 @@ jobs:
           target: ${{ matrix.target }}
           args: --release --package vacant
           strip: true
+          # Release files come from a clean build.
+          use-rust-cache: false
 
       - name: Create archive
         run: |
@@ -158,10 +156,50 @@ jobs:
           tag_name: ${{ needs.resolve-tags.outputs.engine_tag }}
           files: vacant-${{ matrix.target }}.tar.gz
 
+  # build.yml builds and checks every macOS release file on the Mac VMs. The shared workflow finds
+  # its push run on main for each pipeline's tag; the publish jobs here take the files from that
+  # run. The shared workflow's header has the recovery steps. A dispatch republish of a tag older
+  # than 90 days, or from before build.yml, cannot publish macOS files.
+  macos-build-engine:
+    needs: resolve-tags
+    if: needs.resolve-tags.outputs.engine_tag != ''
+    permissions:
+      actions: read
+      contents: read
+    uses: alltuner/.github/.github/workflows/find-macos-build.yml@7c02a805a7c693a7c183fc5bc463010122efd125
+    with:
+      tag: ${{ needs.resolve-tags.outputs.engine_tag }}
+      republish: ${{ inputs.engine_tag != '' }}
+
+  macos-archives:
+    needs: [resolve-tags, macos-build-engine]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      # download-artifact reads run-id only when github-token is set.
+      - uses: actions/download-artifact@v8
+        with:
+          name: macos-archives
+          path: dist
+          run-id: ${{ needs.macos-build-engine.outputs.run-id }}
+          github-token: ${{ github.token }}
+
+      - name: Upload to release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.resolve-tags.outputs.engine_tag }}
+          files: |
+            dist/vacant-aarch64-apple-darwin.tar.gz
+            dist/vacant-x86_64-apple-darwin.tar.gz
+          fail_on_unmatched_files: true
+
   # Installers such as mise's github: backend verify the tarballs against a
   # checksum list on the release, and refuse the install when none names them.
   checksums:
-    needs: [resolve-tags, build-binaries]
+    needs: [resolve-tags, build-binaries, macos-archives]
     if: needs.resolve-tags.outputs.engine_tag != ''
     runs-on: ubuntu-latest
     permissions:
@@ -178,7 +216,7 @@ jobs:
           gh release upload "$TAG" checksums.txt --repo "$GITHUB_REPOSITORY" --clobber
 
   brew-formula:
-    needs: [resolve-tags, build-binaries]
+    needs: [resolve-tags, build-binaries, macos-archives]
     if: needs.resolve-tags.outputs.engine_tag != ''
     runs-on: ubuntu-latest
     steps:
@@ -300,32 +338,16 @@ jobs:
           name: wheels-linux-${{ matrix.target }}
           path: python/dist
 
-  build-wheels-macos:
-    needs: [release-please, resolve-tags]
+  macos-build-python:
+    needs: resolve-tags
     if: needs.resolve-tags.outputs.python_tag != ''
-    runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [x86_64-apple-darwin, aarch64-apple-darwin]
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.resolve-tags.outputs.python_tag }}
-
-      - name: Mirror canonical rules into python wheel layout
-        run: cp rules/rules.toml python/vacant/rules.toml
-
-      - uses: PyO3/maturin-action@v1
-        with:
-          working-directory: python
-          target: ${{ matrix.target }}
-          args: --release --out dist
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: wheels-macos-${{ matrix.target }}
-          path: python/dist
+    permissions:
+      actions: read
+      contents: read
+    uses: alltuner/.github/.github/workflows/find-macos-build.yml@7c02a805a7c693a7c183fc5bc463010122efd125
+    with:
+      tag: ${{ needs.resolve-tags.outputs.python_tag }}
+      republish: ${{ inputs.python_tag != '' }}
 
   sdist:
     needs: [release-please, resolve-tags]
@@ -351,17 +373,28 @@ jobs:
           path: python/dist
 
   publish-pypi:
-    needs: [resolve-tags, build-wheels-linux, build-wheels-macos, sdist]
+    needs: [resolve-tags, build-wheels-linux, macos-build-python, sdist]
     if: needs.resolve-tags.outputs.python_tag != ''
     runs-on: ubuntu-latest
     permissions:
       id-token: write
+      # Reads the macOS wheels from the build run.
+      actions: read
     steps:
       - uses: actions/download-artifact@v8
         with:
           path: dist
           pattern: wheels-*
           merge-multiple: true
+
+      # download-artifact reads run-id only when github-token is set.
+      - name: Download the macOS wheels
+        uses: actions/download-artifact@v8
+        with:
+          name: macos-wheels
+          path: dist
+          run-id: ${{ needs.macos-build-python.outputs.run-id }}
+          github-token: ${{ github.token }}
 
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
@@ -435,7 +468,7 @@ jobs:
         with:
           targets: ${{ matrix.target }}
 
-      - uses: Swatinem/rust-cache@v2
+      # No Rust cache: release files come from a clean build.
 
       - name: Mirror canonical rules into the npm layout
         run: cp rules/rules.toml js/vacant/rules.toml
@@ -468,55 +501,26 @@ jobs:
             js/index.cjs
             js/index.d.ts
 
-  build-js-macos:
-    needs: [release-please, resolve-tags]
+  macos-build-js:
+    needs: resolve-tags
     if: needs.resolve-tags.outputs.js_tag != ''
-    runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [x86_64-apple-darwin, aarch64-apple-darwin]
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.resolve-tags.outputs.js_tag }}
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
-
-      - uses: Swatinem/rust-cache@v2
-
-      - name: Mirror canonical rules into the npm layout
-        run: cp rules/rules.toml js/vacant/rules.toml
-
-      - name: Install JS deps
-        run: npm ci
-        working-directory: js
-
-      - name: Build napi-rs binding
-        run: npx napi build --release --target ${{ matrix.target }} --platform --manifest-path ../crates/vacant-js/Cargo.toml --output-dir . --package-json-path ./package.json --js index.cjs
-        working-directory: js
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: js-${{ matrix.target }}
-          path: |
-            js/*.node
-            js/index.cjs
-            js/index.d.ts
+    permissions:
+      actions: read
+      contents: read
+    uses: alltuner/.github/.github/workflows/find-macos-build.yml@7c02a805a7c693a7c183fc5bc463010122efd125
+    with:
+      tag: ${{ needs.resolve-tags.outputs.js_tag }}
+      republish: ${{ inputs.js_tag != '' }}
 
   publish-npm:
-    needs: [resolve-tags, build-js-linux, build-js-macos]
+    needs: [resolve-tags, build-js-linux, macos-build-js]
     if: needs.resolve-tags.outputs.js_tag != ''
     runs-on: ubuntu-latest
     permissions:
       id-token: write
       contents: read
+      # Reads the macOS bindings from the build run.
+      actions: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -542,6 +546,15 @@ jobs:
           path: js/artifacts
           pattern: js-*
           merge-multiple: true
+
+      # download-artifact reads run-id only when github-token is set.
+      - name: Download the macOS bindings
+        uses: actions/download-artifact@v8
+        with:
+          name: macos-js
+          path: js/artifacts
+          run-id: ${{ needs.macos-build-js.outputs.run-id }}
+          github-token: ${{ github.token }}
 
       - name: Move .node binaries into per-platform npm stubs
         working-directory: js
