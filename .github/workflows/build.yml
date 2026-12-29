@@ -152,15 +152,16 @@ jobs:
           actual=$(cd dist && ls)
           [[ "$actual" == "$expected" ]] || { printf 'expected:\n%s\nactual:\n%s\n' "$expected" "$actual"; echo "::error::dist has the wrong wheels"; exit 1; }
           check() {
-            local arch=$1 uvarch=$2 platform=$3 wheel out
-            wheel="dist/vacant-$version-cp311-abi3-$platform.whl"
-            rm -rf venv-check
-            uv venv -q --no-project --managed-python --python "cpython-3.13-macos-$uvarch-none" venv-check
-            uv pip install -q --python venv-check/bin/python "$wheel"
-            out=$(arch "-$arch" venv-check/bin/python -c 'import importlib.metadata, platform, vacant, vacant._core; print(importlib.metadata.version("vacant"), platform.machine())')
+            local arch=$1 uvarch=$2 platform=$3 wheel out venv="$RUNNER_TEMP/venv-check"
+            wheel="$PWD/dist/vacant-$version-cp311-abi3-$platform.whl"
+            rm -rf "$venv"
+            uv venv -q --no-project --managed-python --python "cpython-3.13-macos-$uvarch-none" "$venv"
+            uv pip install -q --python "$venv/bin/python" "$wheel"
+            # -I and a cwd outside the checkout, so the import finds the installed wheel, not python/vacant.
+            out=$(cd "$RUNNER_TEMP" && arch "-$arch" "$venv/bin/python" -I -c 'import importlib.metadata, platform, vacant, vacant._core; print(importlib.metadata.version("vacant"), platform.machine())')
             [[ "$out" == "$version $arch" ]] || { echo "::error::$wheel printed '$out', expected '$version $arch'"; exit 1; }
             echo "$(basename "$wheel"): imports on $arch, version $version"
-            rm -rf venv-check
+            rm -rf "$venv"
           }
           check arm64 aarch64 macosx_11_0_arm64
           check x86_64 x86_64 macosx_10_12_x86_64
