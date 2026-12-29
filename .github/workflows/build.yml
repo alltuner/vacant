@@ -97,6 +97,8 @@ jobs:
           path: vacant-*-apple-darwin.tar.gz
           if-no-files-found: error
           retention-days: 90
+          # A re-run of all jobs after one job failed replaces the artifacts of the jobs that passed.
+          overwrite: true
 
   wheels:
     needs: pick
@@ -174,6 +176,8 @@ jobs:
           path: python/dist/*.whl
           if-no-files-found: error
           retention-days: 90
+          # A re-run of all jobs after one job failed replaces the artifacts of the jobs that passed.
+          overwrite: true
 
   js:
     needs: pick
@@ -252,3 +256,5 @@ jobs:
             js/vacant.darwin-x64.node
           if-no-files-found: error
           retention-days: 90
+          # A re-run of all jobs after one job failed replaces the artifacts of the jobs that passed.
+          overwrite: true
