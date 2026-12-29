@@ -1,0 +1,260 @@
+# ABOUTME: Builds vacant's macOS release files (CLI archives, Python wheels, npm binaries) on the org's Mac VMs.
+# ABOUTME: release.yml takes them only from this workflow's push run for the release commit; a manual run is a test.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    # Only release commits change the manifest, so only they build.
+    paths: [.release-please-manifest.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# No concurrency group: a later push must not cancel the build a release waits for.
+
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      mac: ${{ steps.pick.outputs.mac }}
+    steps:
+      - id: pick
+        env:
+          HEARTBEAT: ${{ vars.MAC_BUILDER_HEARTBEAT }}
+        # macos-15 when the VMs are down: macos-latest often gets no runner for 15 minutes.
+        run: |
+          mac=macos-15
+          if [[ "$HEARTBEAT" =~ ^[0-9]{10}$ ]] && (( $(date +%s) - HEARTBEAT < 180 )); then
+            mac=alltuner-mac-vm
+          fi
+          echo "mac=$mac" >> "$GITHUB_OUTPUT"
+
+  # No cache of any kind in any job: release files come from a clean build.
+  # The minimum macOS in every job is Rust's default for each target, which vacant has always shipped.
+  archives:
+    needs: pick
+    runs-on: ${{ needs.pick.outputs.mac }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      # Strips the binary, as the release build's `strip: true` did.
+      CARGO_PROFILE_RELEASE_STRIP: symbols
+    steps:
+      # Names the VM image that built the files; GitHub's Macs have no such file.
+      - name: Show the VM image
+        run: cat /usr/local/alltuner/image 2>/dev/null || echo "GitHub-hosted runner, no VM image"
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+
+      - name: Build aarch64-apple-darwin
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        run: cargo build --release --locked --package vacant --target aarch64-apple-darwin
+
+      - name: Build x86_64-apple-darwin
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "10.12"
+        run: cargo build --release --locked --package vacant --target x86_64-apple-darwin
+
+      - name: Check binaries
+        run: |
+          version=$(jq -r '."crates/vacant"' .release-please-manifest.json)
+          check() {
+            local target=$1 arch=$2 min=$3 bin out
+            bin="target/$target/release/vacant"
+            grep -q "Mach-O 64-bit executable $arch" <<<"$(file "$bin")" || { file "$bin"; echo "::error::$bin is not $arch"; exit 1; }
+            grep -q -E "(minos|version) ${min//./\\.}$" <<<"$(otool -l "$bin")" || { echo "::error::$bin does not target macOS $min"; exit 1; }
+            out=$(arch "-$arch" "$bin" --version)
+            [ "$out" = "vacant $version" ] || { echo "::error::$bin printed '$out', expected 'vacant $version'"; exit 1; }
+            echo "$target: $out, macOS $min"
+          }
+          check aarch64-apple-darwin arm64 11.0
+          check x86_64-apple-darwin x86_64 10.12
+
+      # Each archive holds exactly the binary: release.yml publishes the archives as they are.
+      - name: Create archives
+        run: |
+          for target in aarch64-apple-darwin x86_64-apple-darwin; do
+            archive="vacant-$target.tar.gz"
+            tar -czvf "$archive" -C "target/$target/release" vacant
+            [[ "$(tar -tzf "$archive")" == vacant ]] || { tar -tzf "$archive"; echo "::error::$archive must hold only vacant"; exit 1; }
+          done
+
+      # 90 days, so a release job re-run weeks later can still take the files from this run.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-archives
+          path: vacant-*-apple-darwin.tar.gz
+          if-no-files-found: error
+          retention-days: 90
+          # A re-run of all jobs after one job failed replaces the artifacts of the jobs that passed.
+          overwrite: true
+
+  wheels:
+    needs: pick
+    runs-on: ${{ needs.pick.outputs.mac }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Show the VM image
+        run: cat /usr/local/alltuner/image 2>/dev/null || echo "GitHub-hosted runner, no VM image"
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: false
+
+      # One abi3 wheel per target serves every CPython from 3.11. The arm64 interpreter builds
+      # both; the x86_64 one only checks the x86_64 wheel under Rosetta.
+      - name: Install the Python interpreters
+        run: |
+          uv python install cpython-3.13-macos-aarch64-none
+          # --no-bin keeps the python3.13 link on the arm64 build.
+          uv python install --no-bin cpython-3.13-macos-x86_64-none
+
+      - name: Mirror canonical rules into python wheel layout
+        run: cp rules/rules.toml python/vacant/rules.toml
+
+      - name: Build aarch64-apple-darwin
+        working-directory: python
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        run: uvx 'maturin>=1.7,<2.0' build --release --target aarch64-apple-darwin --out dist -i "$(uv python find cpython-3.13-macos-aarch64-none)"
+
+      - name: Build x86_64-apple-darwin
+        working-directory: python
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "10.12"
+        run: uvx 'maturin>=1.7,<2.0' build --release --target x86_64-apple-darwin --out dist -i "$(uv python find cpython-3.13-macos-aarch64-none)"
+
+      # Exactly one wheel per target, and each installs, imports and reports the version on its own
+      # architecture (x86_64 under Rosetta).
+      - name: Check wheels
+        working-directory: python
+        run: |
+          version=$(jq -r '.python' ../.release-please-manifest.json)
+          expected=$(printf '%s\n' "vacant-$version-cp311-abi3-macosx_10_12_x86_64.whl" "vacant-$version-cp311-abi3-macosx_11_0_arm64.whl")
+          actual=$(cd dist && ls)
+          [[ "$actual" == "$expected" ]] || { printf 'expected:\n%s\nactual:\n%s\n' "$expected" "$actual"; echo "::error::dist has the wrong wheels"; exit 1; }
+          check() {
+            local arch=$1 uvarch=$2 platform=$3 wheel out venv="$RUNNER_TEMP/venv-check"
+            wheel="$PWD/dist/vacant-$version-cp311-abi3-$platform.whl"
+            rm -rf "$venv"
+            uv venv -q --no-project --managed-python --python "cpython-3.13-macos-$uvarch-none" "$venv"
+            uv pip install -q --python "$venv/bin/python" "$wheel"
+            # -I and a cwd outside the checkout, so the import finds the installed wheel, not python/vacant.
+            out=$(cd "$RUNNER_TEMP" && arch "-$arch" "$venv/bin/python" -I -c 'import importlib.metadata, platform, vacant, vacant._core; print(importlib.metadata.version("vacant"), platform.machine())')
+            [[ "$out" == "$version $arch" ]] || { echo "::error::$wheel printed '$out', expected '$version $arch'"; exit 1; }
+            echo "$(basename "$wheel"): imports on $arch, version $version"
+            rm -rf "$venv"
+          }
+          check arm64 aarch64 macosx_11_0_arm64
+          check x86_64 x86_64 macosx_10_12_x86_64
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-wheels
+          path: python/dist/*.whl
+          if-no-files-found: error
+          retention-days: 90
+          # A re-run of all jobs after one job failed replaces the artifacts of the jobs that passed.
+          overwrite: true
+
+  js:
+    needs: pick
+    runs-on: ${{ needs.pick.outputs.mac }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Show the VM image
+        run: cat /usr/local/alltuner/image 2>/dev/null || echo "GitHub-hosted runner, no VM image"
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+
+      - name: Mirror canonical rules into the npm layout
+        run: cp rules/rules.toml js/vacant/rules.toml
+
+      - name: Install JS deps
+        run: npm ci
+        working-directory: js
+
+      - name: Build aarch64-apple-darwin
+        working-directory: js
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        run: npx napi build --release --target aarch64-apple-darwin --platform --manifest-path ../crates/vacant-js/Cargo.toml --output-dir . --package-json-path ./package.json --js index.cjs
+
+      - name: Build x86_64-apple-darwin
+        working-directory: js
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "10.12"
+        run: npx napi build --release --target x86_64-apple-darwin --platform --manifest-path ../crates/vacant-js/Cargo.toml --output-dir . --package-json-path ./package.json --js index.cjs
+
+      # Each binding is the right architecture and minimum macOS, and the package carries the
+      # release version. The arm64 one loads here; the x86_64 one loads in an x86_64 node below.
+      - name: Check bindings
+        working-directory: js
+        run: |
+          version=$(jq -r '.js' ../.release-please-manifest.json)
+          [[ "$(jq -r .version package.json)" == "$version" ]] || { echo "::error::js/package.json is not at $version"; exit 1; }
+          [[ "$(ls ./*.node)" == $'./vacant.darwin-arm64.node\n./vacant.darwin-x64.node' ]] || { ls ./*.node; echo "::error::js holds the wrong .node files"; exit 1; }
+          check() {
+            local file=$1 arch=$2 min=$3
+            grep -q "Mach-O 64-bit dynamically linked shared library $arch" <<<"$(file "$file")" || { file "$file"; echo "::error::$file is not $arch"; exit 1; }
+            grep -q -E "(minos|version) ${min//./\\.}$" <<<"$(otool -l "$file")" || { echo "::error::$file does not target macOS $min"; exit 1; }
+          }
+          check vacant.darwin-arm64.node arm64 11.0
+          check vacant.darwin-x64.node x86_64 10.12
+          node -e 'const m = require("./vacant.darwin-arm64.node"); if (typeof m.checkMany !== "function" || typeof m.loadRules !== "function") process.exit(1); console.log(process.arch, "loads")'
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          architecture: x64
+
+      - name: Check the x86_64 binding under Rosetta
+        working-directory: js
+        run: |
+          [[ "$(node -p process.arch)" == x64 ]] || { echo "::error::node is not x64"; exit 1; }
+          node -e 'const m = require("./vacant.darwin-x64.node"); if (typeof m.checkMany !== "function" || typeof m.loadRules !== "function") process.exit(1); console.log(process.arch, "loads")'
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-js
+          path: |
+            js/vacant.darwin-arm64.node
+            js/vacant.darwin-x64.node
+          if-no-files-found: error
+          retention-days: 90
+          # A re-run of all jobs after one job failed replaces the artifacts of the jobs that passed.
+          overwrite: true
