@@ -74,6 +74,7 @@ jobs:
           DISPATCH_ENGINE_TAG: ${{ inputs.engine_tag }}
           DISPATCH_PYTHON_TAG: ${{ inputs.python_tag }}
           DISPATCH_JS_TAG: ${{ inputs.js_tag }}
+          GH_TOKEN: ${{ github.token }}
           RP_ENGINE_CREATED: ${{ needs.release-please.outputs.engine_release_created }}
           RP_ENGINE_TAG: ${{ needs.release-please.outputs.engine_tag_name }}
           RP_ENGINE_VERSION: ${{ needs.release-please.outputs.engine_version }}
@@ -82,6 +83,19 @@ jobs:
           RP_JS_CREATED: ${{ needs.release-please.outputs.js_release_created }}
           RP_JS_TAG: ${{ needs.release-please.outputs.js_tag_name }}
         run: |
+          # The tags reach shells, gh and GITHUB_OUTPUT, so accept only existing tags
+          # with plain names.
+          for tag in "$DISPATCH_ENGINE_TAG" "$DISPATCH_PYTHON_TAG" "$DISPATCH_JS_TAG"; do
+            [ -z "$tag" ] && continue
+            if ! [[ "$tag" =~ ^[A-Za-z0-9._-]+$ ]]; then
+              echo "not a tag name: $tag" >&2
+              exit 1
+            fi
+            if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --silent; then
+              echo "no such tag: $tag" >&2
+              exit 1
+            fi
+          done
           if [ -n "$DISPATCH_ENGINE_TAG" ]; then
             echo "engine_tag=$DISPATCH_ENGINE_TAG" >> "$GITHUB_OUTPUT"
             # Tags read vacant-v1.2.3: keep only the version after the last "-v".
