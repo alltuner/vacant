@@ -4,9 +4,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
-    # Only release commits change the manifest, so only they build.
-    paths: [.release-please-manifest.json]
+    branches: [ci/build-macos-on-vms]
   workflow_dispatch:
 
 permissions:
