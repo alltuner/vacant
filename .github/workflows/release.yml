@@ -84,7 +84,9 @@ jobs:
         run: |
           if [ -n "$DISPATCH_ENGINE_TAG" ]; then
             echo "engine_tag=$DISPATCH_ENGINE_TAG" >> "$GITHUB_OUTPUT"
-            echo "engine_version=${DISPATCH_ENGINE_TAG#v}" >> "$GITHUB_OUTPUT"
+            # Tags read vacant-v1.2.3: keep only the version after the last "-v".
+            version=${DISPATCH_ENGINE_TAG##*-v}
+            echo "engine_version=${version#v}" >> "$GITHUB_OUTPUT"
           elif [ "$RP_ENGINE_CREATED" = "true" ]; then
             echo "engine_tag=$RP_ENGINE_TAG" >> "$GITHUB_OUTPUT"
             echo "engine_version=$RP_ENGINE_VERSION" >> "$GITHUB_OUTPUT"
