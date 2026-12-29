@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.30](https://github.com/alltuner/vacant/compare/vacant-py-v0.4.29...vacant-py-v0.4.30) (2026-12-29)
+
+
+### Miscellaneous Chores
+
+* **deps:** refresh rules.toml from PSL + RDAP ([#291](https://github.com/alltuner/vacant/issues/291)) ([d2cbbd4](https://github.com/alltuner/vacant/commit/d2cbbd4a1f9cf41eafd9ee65458608695318877f))
+* **deps:** refresh rules.toml from PSL + RDAP ([#302](https://github.com/alltuner/vacant/issues/302)) ([6208916](https://github.com/alltuner/vacant/commit/6208916dae073ee3195dd6996e352eab0276a0e4))
+* **deps:** update dependency anyio to v4.14.2 [security] ([#304](https://github.com/alltuner/vacant/issues/304)) ([7e5fb31](https://github.com/alltuner/vacant/commit/7e5fb3179d5f9c7e9a2d59b43d54188d574d39a3))
+* **deps:** update dependency cryptography to v50 [security] ([#308](https://github.com/alltuner/vacant/issues/308)) ([75c0514](https://github.com/alltuner/vacant/commit/75c0514736e92d6830adb5f8135af4f3e6ac5a63))
+* **deps:** update dependency pyjwt to v2.15.0 [security] ([#305](https://github.com/alltuner/vacant/issues/305)) ([3a2b54d](https://github.com/alltuner/vacant/commit/3a2b54dc40c7a511137fa056cf859e653f24a3fd))
+* **deps:** update dependency starlette to v1.3.1 [security] ([#306](https://github.com/alltuner/vacant/issues/306)) ([d84b7b0](https://github.com/alltuner/vacant/commit/d84b7b07da4ff94ffee3fa2be86ff3fc211fdf70))
+
 ## [0.4.29](https://github.com/alltuner/vacant/compare/vacant-py-v0.4.28...vacant-py-v0.4.29) (2026-12-17)
 
 
