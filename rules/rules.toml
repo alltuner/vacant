@@ -7,14 +7,14 @@
 [meta]
 # Refreshed by `uv run ingest/psl.py` (in CI weekly). Zones whose TLD is not
 # in the IANA root zone list (root_version) are dropped.
-psl_version = "2026-12-18_13-31-53_UTC"
-psl_commit = "12c041cdee5e0c1f58bbb79e9b5bb8866d556023"
-psl_imported_at = "2026-12-21T13:55:10Z"
-root_version = "2026122100"
+psl_version = "2026-12-23_14-22-00_UTC"
+psl_commit = "fb7b2f6c14cfb03225337305b59adbc9a0fadc1e"
+psl_imported_at = "2026-12-28T15:16:26Z"
+root_version = "2026122800"
 # Refreshed by `uv run ingest/rdap.py` (in CI weekly).
 rdap_publication = "2026-12-02T20:00:03Z"
-rdap_imported_at = "2026-12-21T13:55:42Z"
-rdap_probed_at = "2026-12-21T13:55:42Z"
+rdap_imported_at = "2026-12-28T15:16:58Z"
+rdap_probed_at = "2026-12-28T15:16:58Z"
 forbidden_nominet_count = 64
 forbidden_nominet_hash = "aa793b4828af623c"
 forbidden_nominet_fetched_at = "2026-06-15T09:07:18Z"
