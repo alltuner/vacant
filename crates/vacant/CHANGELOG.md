@@ -2,6 +2,14 @@
 
 This is the changelog of the command and the Rust crate. The packages release together with it: see the [Python package changelog](https://github.com/alltuner/vacant/blob/main/python/CHANGELOG.md) and the [npm package changelog](https://github.com/alltuner/vacant/blob/main/js/CHANGELOG.md).
 
+## [0.4.30](https://github.com/alltuner/vacant/compare/vacant-v0.4.29...vacant-v0.4.30) (2026-12-29)
+
+
+### Miscellaneous Chores
+
+* **deps:** refresh rules.toml from PSL + RDAP ([#291](https://github.com/alltuner/vacant/issues/291)) ([d2cbbd4](https://github.com/alltuner/vacant/commit/d2cbbd4a1f9cf41eafd9ee65458608695318877f))
+* **deps:** refresh rules.toml from PSL + RDAP ([#302](https://github.com/alltuner/vacant/issues/302)) ([6208916](https://github.com/alltuner/vacant/commit/6208916dae073ee3195dd6996e352eab0276a0e4))
+
 ## [0.4.29](https://github.com/alltuner/vacant/compare/vacant-v0.4.28...vacant-v0.4.29) (2026-12-17)
 
 

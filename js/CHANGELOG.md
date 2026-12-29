@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.4.30](https://github.com/alltuner/vacant/compare/vacant-js-v0.4.29...vacant-js-v0.4.30) (2026-12-29)
+
+
+### Miscellaneous Chores
+
+* **deps:** refresh js/package-lock.json and openssl for open security advisories ([#311](https://github.com/alltuner/vacant/issues/311)) ([b31932c](https://github.com/alltuner/vacant/commit/b31932c62bd9ce6d282c748314b1a183b3638258))
+* **deps:** refresh rules.toml from PSL + RDAP ([#291](https://github.com/alltuner/vacant/issues/291)) ([d2cbbd4](https://github.com/alltuner/vacant/commit/d2cbbd4a1f9cf41eafd9ee65458608695318877f))
+* **deps:** refresh rules.toml from PSL + RDAP ([#302](https://github.com/alltuner/vacant/issues/302)) ([6208916](https://github.com/alltuner/vacant/commit/6208916dae073ee3195dd6996e352eab0276a0e4))
+* **deps:** update dependency @modelcontextprotocol/sdk to v1.32.3 ([#283](https://github.com/alltuner/vacant/issues/283)) ([be2f69a](https://github.com/alltuner/vacant/commit/be2f69a220a8c42f87e4a7fc1af83e130d588bce))
+* **deps:** update dependency @napi-rs/cli to v3.13.0 ([#292](https://github.com/alltuner/vacant/issues/292)) ([5ebe943](https://github.com/alltuner/vacant/commit/5ebe9431d1a783c550c13c8665fc0e12730f84b2))
+* **deps:** update dependency tsdown to v0.23.11 ([#288](https://github.com/alltuner/vacant/issues/288)) ([36de69c](https://github.com/alltuner/vacant/commit/36de69c168831626caa748721b660ddb40582a46))
+* **deps:** update dependency tsdown to v0.23.12 ([#296](https://github.com/alltuner/vacant/issues/296)) ([97696a4](https://github.com/alltuner/vacant/commit/97696a47773740175dc79377d9b181e2dbbaecea))
+* **deps:** update dependency tsdown to v0.23.13 ([#299](https://github.com/alltuner/vacant/issues/299)) ([a5a6680](https://github.com/alltuner/vacant/commit/a5a6680b5980524bc5287043e6ca827ee982b2ed))
+* **deps:** update dependency typescript to v7.1.2 ([#284](https://github.com/alltuner/vacant/issues/284)) ([bfb5486](https://github.com/alltuner/vacant/commit/bfb5486fb0912e5dc604df72cae63a951fec1b37))
+* **deps:** update dependency zod to v4.6.6 [security] ([#307](https://github.com/alltuner/vacant/issues/307)) ([45ee63b](https://github.com/alltuner/vacant/commit/45ee63b61c4ed471c9f9b349375604c6f9142a49))
+
 ## [0.4.29](https://github.com/alltuner/vacant/compare/vacant-js-v0.4.28...vacant-js-v0.4.29) (2026-12-17)
 
 
